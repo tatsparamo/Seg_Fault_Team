@@ -5,9 +5,15 @@
 
 #include "HttpServer.hpp"
 #include "FactWebApp.hpp"
+#include "GoldWebApp.hpp"
 
 // TODO(you): Register a signal handler for Ctrl+C and kill, and stop the server
 // TODO(you): Make your signal handler to print the thread id running it
+
+// entradas
+// http://localhost:8080/fact
+// http://localhost:8080/gold
+
 
 /// Start the web server
 int main(int argc, char* argv[]) {
@@ -15,8 +21,11 @@ int main(int argc, char* argv[]) {
   HttpServer httpServer;
   // Create a factorization web application, and other apps if you want
   FactWebApp factWebApp;
+  // Create a goldbach sums web application, and other apps if you want
+  GoldWebApp goldWebApp;
   // Register the web application(s) with the web server
   httpServer.chainWebApp(&factWebApp);
+  httpServer.chainWebApp(&goldWebApp);
   // Run the web server
   return httpServer.run(argc, argv);
 }

@@ -84,7 +84,7 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest
   // TODO(you): Use arbitrary precision for numbers larger than int64_t
   // TODO(you): Modularize this method
   std::smatch matches;
-  std::regex inQuery("^/fact(/|\\?number=)(\\d+)$");
+  std::regex inQuery("^/fact/fact(/|\\?number=)(\\d+)$");
   if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
     assert(matches.length() >= 3);
     const int64_t number = std::stoll(matches[2]);

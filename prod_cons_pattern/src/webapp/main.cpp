@@ -4,6 +4,7 @@
 #ifdef WEBSERVER
 
 #include "HttpServer.hpp"
+#include "MainWebApp.hpp"
 #include "FactWebApp.hpp"
 #include "GoldWebApp.hpp"
 
@@ -19,11 +20,15 @@
 int main(int argc, char* argv[]) {
   // Create the web server
   HttpServer httpServer;
+
+  // Create the main web application for the homepage
+  MainWebApp mainWebApp;
   // Create a factorization web application, and other apps if you want
   FactWebApp factWebApp;
   // Create a goldbach sums web application, and other apps if you want
   GoldWebApp goldWebApp;
   // Register the web application(s) with the web server
+  httpServer.chainWebApp(&mainWebApp);
   httpServer.chainWebApp(&factWebApp);
   httpServer.chainWebApp(&goldWebApp);
   // Run the web server

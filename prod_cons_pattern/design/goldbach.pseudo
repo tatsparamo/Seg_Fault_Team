@@ -1,0 +1,63 @@
+
+// Función auxiliar para verificar si un número es primo
+procedure isPrime(num: long long) do
+  if num <= 1:
+    return FALSE
+  if num <= 3:
+    return TRUE
+  if num % 2 == 0 or num % 3 == 0:
+    return FALSE
+  for i from 5 to sqrt(num) step 6:
+    if num % i == 0 or num % (i + 2) == 0:
+      return FALSE
+  return TRUE
+end
+
+// Calcula e imprime las sumas de Goldbach según el número dado
+procedure calculateAndPrintSums(number: long long) do
+  isNegative := number < 0
+  number := absolute value of number
+
+  if number < 6:
+    print number, ": NA"
+    return
+
+  count := 0
+  sums := new string stream
+
+  if number % 2 == 0: // Para números pares
+    for i from 2 to number / 2:
+      if isPrime(i) and isPrime(number - i):
+        if isNegative:
+          append to sums: i, " + ", number - i, ", "
+        increment count
+  else: // Para números impares
+    for i from 2 to number:
+      for j from i to number:
+        k := number - i - j
+        if k >= j and isPrime(i) and isPrime(j) and isPrime(k):
+          if isNegative:
+            append to sums: i, " + ", j, " + ", k, ", "
+          increment count
+
+  if isNegative:
+    print -number, ": ", count, " sums: ", substring of sums from 0 to length of sums - 2
+  else:
+    print number, ": ", count, " sums"
+end
+
+// Método para procesar la entrada y llamar al método que realiza sumas
+procedure processInput() do
+  totalNumbers := 0
+  while there is input line:
+    try:
+      number := convert line to long long
+      calculateAndPrintSums(number)
+      increment totalNumbers
+    catch invalid_argument:
+      print "invalid input"
+    catch out_of_range:
+      print "NA"
+
+  print "Total: ", totalNumbers, "numbers"
+end

@@ -68,7 +68,10 @@ class HttpServer : public TcpServer {
   /// call the httpResponse.send() and the chain stops. If no web app serves
   /// the request, the not found page will be served.
   std::vector<HttpApp*> applications;
-
+  
+  // TODO(you) crear los punteros y vectores de punteros a las instancias que
+  // TODO      componen la cadena de produccion 
+  
  public:
   /// Constructor
   HttpServer();

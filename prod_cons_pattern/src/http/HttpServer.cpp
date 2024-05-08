@@ -46,6 +46,14 @@ int HttpServer::run(int argc, char* argv[]) {
       this->startApps();
       stopApps = true;
 
+      // TODO(you) crear instancias de la cadena de produccion 
+
+      // TODO(you) definir comunicacion entre los elementos de la cadena de
+      // TODO      producccion 
+
+      // TODO(you) iniciar los elementos de la cadena de produccion
+
+
       // Start waiting for connections
       // TODO(you): Log the main thread id
       this->listenForConnections(this->port);
@@ -63,6 +71,8 @@ int HttpServer::run(int argc, char* argv[]) {
     }
   } catch (const std::runtime_error& error) {
     std::cerr << "error: " << error.what() << std::endl;
+    // TODO(you) hacer llamado al wait to finish tal y como en prodConsTest.cpp
+    //           es decir se deben detener los elementos de la cadena de produccion
   }
 
   // If applications were started

@@ -19,6 +19,7 @@
 /// Start the web server
 int main(int argc, char* argv[]) {
   // Create the web server
+  // TODO(you): server debe ser singleton
   HttpServer httpServer;
 
   // Create the main web application for the homepage

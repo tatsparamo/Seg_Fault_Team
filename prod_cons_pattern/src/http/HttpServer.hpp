@@ -72,15 +72,13 @@ class HttpServer : public TcpServer {
   /// the request, the not found page will be served.
   std::vector<HttpApp*> applications;
   
-  // TODO(you) crear los punteros y vectores de punteros a las instancias que
-  // TODO      componen la cadena de produccion 
-  HttpServer* producer = nullptr;
-  // HttpConnectionHandler* dispatcher = nullptr;
+  //TODO: crear una cola de Sockets
 
-  std::vector<Socket*> consumers;
+  //TODO: vector de HttpConnectionHandler
 
-  
  public:
+  //TODO: server tiene que ser singleton
+  //TODO: constructor y destructor deben ser privados (ver Log)
   /// Constructor
   HttpServer();
   /// Destructor

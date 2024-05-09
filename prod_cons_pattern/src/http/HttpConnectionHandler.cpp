@@ -73,5 +73,5 @@ bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
   //   + ' ' + httpRequest.getURI()
   //   + ' ' + httpRequest.getHttpVersion());
 
-  // return this->route(httpRequest, httpResponse);
+  return this->route(httpRequest, httpResponse);
 }

@@ -22,12 +22,13 @@ class HttpConnectionHandler : public Consumer<Socket>{
   DISABLE_COPY(HttpConnectionHandler);
 
  public:
+  // TODO: pasar puntero a el vector de aplicaciones para que el metodo 
+  // TODO: Route pueda utilizar el vector
   /// Constructor
   HttpConnectionHandler() = default;
   /// Destructor
   ~HttpConnectionHandler() = default;
   // consume los sockets
-  void consumeForever();
 
   int run() override;
 

@@ -54,6 +54,7 @@ bool GoldWebApp::serveHomepage(HttpRequest& httpRequest
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
 
   // Build the body of the response
+  // TODO: input type = text
   std::string title = "Goldbach Sums";
   httpResponse.body() << "<!DOCTYPE html>\n"
     << "<html lang=\"en\">\n"
@@ -62,8 +63,8 @@ bool GoldWebApp::serveHomepage(HttpRequest& httpRequest
     << "  <style>body {font-family: monospace}</style>\n"
     << "  <h1>" << title << "</h1>\n"
     << "  <form method=\"get\" action=\"/gold/gold\">\n"
-    << "    <label for=\"number\">Number</label>\n"
-    << "    <input type=\"number\" name=\"number\" required/>\n"
+    << "    <label for=\"number\">Number</label>\n" 
+    << "    <input type=\"text\" name=\"number\" required/>\n"
     << "    <button type=\"submit\">Goldbach Sums</button>\n"
     << "  </form>\n"
     << "</html>\n";

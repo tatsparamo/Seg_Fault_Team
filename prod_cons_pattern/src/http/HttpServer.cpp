@@ -47,17 +47,13 @@ int HttpServer::run(int argc, char* argv[]) {
       this->startApps();
       stopApps = true;
 
-      // TODO(you) crear instancias de la cadena de produccion 
-      // this->producer = new HttpServer();
-      // this->dispatcher = new HttpConnectionHandler();
-      // this->dispatcher->createOwnQueue(); // CH es el dueno de la cola
+      // Crear instancias de la cadena de produccion 
+      // TODO resize del vector de HttpConnectionHandler
+      // TODO crear las instancias de HttpConnectionHandler (dentro de un for)
 
-      // this->consumers.resize(cantidaddesockets)
+      // TODO setear la consumingQueue de cada HttpConnectionHandler
 
-      // TODO(you) definir comunicacion entre los elementos de la cadena de
-      // TODO      producccion 
-
-      // TODO(you) iniciar los elementos de la cadena de produccion
+      // TODO start todo los threads
 
 
       // Start waiting for connections
@@ -77,8 +73,8 @@ int HttpServer::run(int argc, char* argv[]) {
     }
   } catch (const std::runtime_error& error) {
     std::cerr << "error: " << error.what() << std::endl;
-    // TODO(you) hacer llamado al wait to finish tal y como en prodConsTest.cpp
-    // TODO   es decir se deben detener los elementos de la cadena de produccion
+    // TODO finalizar los HttpConnectionHandler enviando una condición de parada
+    // TODO la condición de parada en un Socket()
   }
 
   // If applications were started
@@ -129,9 +125,11 @@ bool HttpServer::analyzeArguments(int argc, char* argv[]) {
 }
 
 void HttpServer::handleClientConnection(Socket& client) {
-  // TODO(you): Make this method concurrent. Store client connections (sockets)
-  // into a collection (e.g thread-safe queue) and stop in web server
 
+  // TODO encolar los Sockets
+
+  // TODO mover todo el codigo de abajo a HttpConnectionHandler
+  
   // TODO(you): Move following loop to a consumer HttpConnectionHandler class
 
   // While the same client asks for HTTP requests in the same connection

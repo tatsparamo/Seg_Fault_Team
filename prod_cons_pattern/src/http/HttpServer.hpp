@@ -8,6 +8,9 @@
 #include "TcpServer.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
+#include "HttpServer.hpp"
+#include "Socket.hpp"
+#include "HttpConnectionHandler.hpp"
 
 #define DEFAULT_PORT "8080"
 
@@ -71,6 +74,11 @@ class HttpServer : public TcpServer {
   
   // TODO(you) crear los punteros y vectores de punteros a las instancias que
   // TODO      componen la cadena de produccion 
+  HttpServer* producer = nullptr;
+  // HttpConnectionHandler* dispatcher = nullptr;
+
+  std::vector<Socket*> consumers;
+
   
  public:
   /// Constructor

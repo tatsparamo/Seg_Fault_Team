@@ -2,6 +2,7 @@
 #define GOLDBACH_HPP
 
 #include <vector>
+#include <string>
 
 // struct con los resultados de goldbach
 struct GoldbachResult {
@@ -9,8 +10,7 @@ struct GoldbachResult {
 };
 
 // declaraciones de las funciones
-void processInput();
-void calculateAndPrintSums(long long number);
+std::string calculateAndPrintSums(long long number);  // Usa std::string
 bool isPrime(long long num);
 
 #endif

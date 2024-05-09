@@ -37,6 +37,10 @@ class FactWebApp : public HttpApp {
   /// @return true if the factorization was handled, false if it must be
   /// handled by another application
   bool serveFactorization(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  bool serveInvalidRequest(HttpResponse& httpResponse);
+
+  bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  bool serveGoldInvalidRequest(HttpResponse& httpResponse);
 };
 
 #endif  // FACTWEBAPP_HPP

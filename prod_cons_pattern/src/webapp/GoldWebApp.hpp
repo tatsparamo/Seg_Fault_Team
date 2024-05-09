@@ -36,7 +36,8 @@ class GoldWebApp : public HttpApp {
   /// Handle a HTTP request that starts with "/Gold"
   /// @return true if the Goldorization was handled, false if it must be
   /// handled by another application
-  bool serveGoldorization(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  bool serveGoldInvalidRequest(HttpResponse& httpResponse);
 };
 
 #endif  // GoldWEBAPP_HPP

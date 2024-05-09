@@ -11,6 +11,7 @@
 #include "Log.hpp"
 #include "NetworkAddress.hpp"
 #include "Socket.hpp"
+#include "HttpConnectionHandler.hpp"
 
 // TODO(you): Implement connection handlers argument
 const char* const usage =
@@ -47,6 +48,11 @@ int HttpServer::run(int argc, char* argv[]) {
       stopApps = true;
 
       // TODO(you) crear instancias de la cadena de produccion 
+      // this->producer = new HttpServer();
+      // this->dispatcher = new HttpConnectionHandler();
+      // this->dispatcher->createOwnQueue(); // CH es el dueno de la cola
+
+      // this->consumers.resize(cantidaddesockets)
 
       // TODO(you) definir comunicacion entre los elementos de la cadena de
       // TODO      producccion 
@@ -72,7 +78,7 @@ int HttpServer::run(int argc, char* argv[]) {
   } catch (const std::runtime_error& error) {
     std::cerr << "error: " << error.what() << std::endl;
     // TODO(you) hacer llamado al wait to finish tal y como en prodConsTest.cpp
-    //           es decir se deben detener los elementos de la cadena de produccion
+    // TODO   es decir se deben detener los elementos de la cadena de produccion
   }
 
   // If applications were started
@@ -178,6 +184,8 @@ bool HttpServer::handleHttpRequest(HttpRequest& httpRequest,
 
   return this->route(httpRequest, httpResponse);
 }
+
+
 
 // TODO(you): Provide HttpConnectionHandler access to the array of web apps
 

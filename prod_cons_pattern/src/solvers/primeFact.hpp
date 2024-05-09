@@ -7,6 +7,5 @@
 
 // Declaración de la función para factorizar un número en sus factores primos.
 std::vector<std::pair<int64_t, int>> factorize(int64_t n);
-void processInput();
 
 #endif // PRIME_FACT_H

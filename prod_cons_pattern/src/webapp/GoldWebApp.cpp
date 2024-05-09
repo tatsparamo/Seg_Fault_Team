@@ -7,11 +7,7 @@
 #include <stdexcept>
 #include <string>
 
-#include "goldbach.hpp"
-#include "GoldWebApp.hpp"
-#include "FactWebApp.hpp"
-#include "HttpRequest.hpp"
-#include "HttpResponse.hpp"
+
 
 GoldWebApp::GoldWebApp() {
 }

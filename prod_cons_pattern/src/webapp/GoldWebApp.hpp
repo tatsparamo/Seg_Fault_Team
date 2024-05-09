@@ -4,6 +4,11 @@
 #define GOLDWEBAPP_HPP
 
 #include "HttpApp.hpp"
+#include "goldbach.hpp"
+#include "GoldWebApp.hpp"
+#include "FactWebApp.hpp"
+#include "HttpRequest.hpp"
+#include "HttpResponse.hpp"
 
 /**
 @brief A web application that calculates goldbach sums

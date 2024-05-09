@@ -2,9 +2,12 @@
 #include <iostream>
 #include <cmath>
 #include <sstream>
-#include <iostream>
+#include <vector>
 
-bool isPrime(long long num) {
+goldbach::goldbach(){}
+goldbach::~goldbach(){}
+
+bool goldbach::isPrime(long long num) {
     if (num <= 1) return false;
     if (num <= 3) return true;
     if (num % 2 == 0 || num % 3 == 0) return false;
@@ -14,37 +17,46 @@ bool isPrime(long long num) {
     return true;
 }
 
-std::string calculateAndPrintSums(long long number) {
-  bool isNegative = number < 0;
-  number = std::abs(number);
-  std::ostringstream sums;
-  int count = 0;
+std::vector<std::vector<int>> goldbach::calculateAndPrintSums(std::vector<int> numbers) {
+  int size = numbers.size();
+  int number = 0;
+  std::vector<int> tempVector = {};
 
-  if (number < 6) {
-    return std::to_string(isNegative ? -number : number) + ": NA";
-  }
+  for (int index = 0; index < size; index++) {
+    number = std::abs(numbers[i]);
 
-  if (number % 2 == 0) {
-    for (long long i = 2; i <= number / 2; ++i) {
-      if (isPrime(i) && isPrime(number - i)) {
-        if (count > 0) sums << ", ";
-        sums << i << " + " << (number - i);
-        count++;
-      }
-    }
-  } else {
-    for (long long i = 2; i <= number; ++i) {
-      for (long long j = i; j <= number; ++j) {
-        long long k = number - i - j;
-        if (k >= j && isPrime(i) && isPrime(j) && isPrime(k)) {
-          if (count > 0) sums << ", ";
-          sums << i << " + " << j << " + " << k;
-          count++;
+    if (number > 5) {
+      if (number % 2 == 0) {
+        for (int i = 2; i <= number / 2; ++i) {
+          for (int j = i ; <= number / 2; ++j) {
+            if(isPrime(i) && isPrime(j)) {
+              if (i + j == number) {
+                this->tempVector.push_back(i);
+                this->tempVector.push_back(j);
+              }
+            }
+            
+          }
+        }
+      } else {
+        for (int i = 2; i <= number / 2; ++i) {
+          for (int j = i; j <= number / 2; ++j) {
+            for (int k = j; k <= number / 2; ++k) {
+              if(isPrime(i) && isPrime(j) && isPrime(k)) {
+                if (i + j == number) {
+                  this->tempVector.push_back(i);
+                  this->tempVector.push_back(j);
+                  this->tempVector.push_back(k);
+                }
+              }
+            } 
+          }
         }
       }
     }
+    this->resultVector.push_back(tempVector);
+    tempVector = {};
+    
   }
-
-  std::string result = sums.str();
-  return std::to_string(isNegative ? -number : number) + ": " + std::to_string(count) + " sums" + (isNegative ? ": " + result : "");
+  return this->resultVector;
 }

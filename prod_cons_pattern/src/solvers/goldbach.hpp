@@ -4,13 +4,16 @@
 #include <vector>
 #include <string>
 
-// struct con los resultados de goldbach
-struct GoldbachResult {
-    int count;
-};
+//constructor destructor
+public:
+    goldbach();
+    ~goldbach();
 
-// declaraciones de las funciones
-std::string calculateAndPrintSums(long long number);  // Usa std::string
-bool isPrime(long long num);
+    // declaraciones de las funciones
+    std::string calculateAndPrintSums(long long number);  // Usa std::string
+    bool isPrime(long long num);
+
+private:
+    std::vector<std::vector<int>> resultVector;
 
 #endif

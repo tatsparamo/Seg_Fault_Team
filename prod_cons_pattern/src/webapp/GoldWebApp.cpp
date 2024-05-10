@@ -1,4 +1,4 @@
-// Copyright 2024 Tatiana Paramo. Universidad de Costa Rica.
+// Copyright 2024 Tatiana Paramo & Giuliana Ortega. Universidad de Costa Rica.
 
 #include <algorithm>
 #include <cassert>
@@ -6,14 +6,13 @@
 #include <regex>
 #include <stdexcept>
 #include <string>
+#include "GoldWebApp.hpp"
 
 
 
-GoldWebApp::GoldWebApp() {
-}
+GoldWebApp::GoldWebApp() {}
 
-GoldWebApp::~GoldWebApp() {
-}
+GoldWebApp::~GoldWebApp() {}
 
 void GoldWebApp::start() {
   // TODO(you): Start producers, consumers, assemblers...
@@ -38,6 +37,9 @@ bool GoldWebApp::handleHttpRequest(HttpRequest& httpRequest,
   // Unrecognized request
   return false;
 }
+
+/**
+ * 
 
 // TODO(you): Fix code redundancy in the following methods
 
@@ -68,34 +70,79 @@ bool GoldWebApp::serveHomepage(HttpRequest& httpRequest
   // Send the response to the client (user agent)
   return httpResponse.send();
 }
+*/
 
 
 
 bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse) {
     std::smatch matches;
     std::regex inQuery("^/gold/gold\\?number=(-?\\d+)$");
+    std::vector<int> numbers;
+    std::string resultString = "";
 
     if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
-        long number = std::stol(matches[1]);
-        std::string goldbachResults = calculateAndPrintSums(number);
-        std::string title = "Goldbach's Conjecture";
-
-        httpResponse.setHeader("Server", "AttoServer v1.0");
-        httpResponse.setHeader("Content-type", "text/html; charset=ascii");
-        httpResponse.body() << "<!DOCTYPE html>\n"
-                            << "<html lang=\"en\">\n"
-                            << "<head><meta charset=\"ascii\"/><title>" << title << "</title></head>\n"
-                            << "<body>\n"
-                            << "<h1>" << title << "</h1>\n"
-                            << "<p>Results for " << number << ": " << goldbachResults.substr(goldbachResults.find(":") + 1) << "</p>\n"  // Cambiado para eliminar la repetición del número
-                            << "<a href=\"/gold\">Try another number</a>\n"
-                            << "</body>\n"
-                            << "</html>\n";
-        return httpResponse.send();
+      int sizeMatches = matches.size();
+      for (int i = 0; i < sizeMatches; i++) {
+        numbers.push_back(std::stoi(matches[i]));
+      }
+      std::vector<std::vector<int>> goldbachResults = this->goldbach.calculateSums(numbers);
+      std::string title = "Goldbach's Conjecture";
+      httpResponse.setHeader("Server", "AttoServer v1.0");
+      httpResponse.setHeader("Content-type", "text/html; charset=ascii");
+      if(numbers[0] % 2 == 0) {
+        // par
+        if(numbers[0] < 0) {
+          // negativo
+          for (int i = 0; i < goldbachResults[0].size(); i++) {
+            if (i == 0 || (i % 2 != 0 && i != goldbachResults[0].size()-1)) {
+              resultString += (std::to_string(goldbachResults[0][i]) + " + ");
+            } else {
+              if (i != goldbachResults[0].size()-1) {
+                resultString += (std::to_string(goldbachResults[0][i]) + " , ");
+              } else {
+                resultString += std::to_string(goldbachResults[0][i]);
+              }
+            }
+          }
+          // impar
+        } else {
+          // positivo
+          resultString = std::to_string(goldbachResults[0].size()/2) + " sums";
+        }
+      } else {
+        //impar
+        if(numbers[0] < 0) {
+          //negativo
+          for (int i = 0; i < goldbachResults[0].size(); i++) {
+            if (i == 0 || (i % 3 != 0 && i != goldbachResults[0].size()-1)) {
+              resultString += (std::to_string(goldbachResults[0][i]) + " + ");
+            } else {
+              if (i != goldbachResults[0].size()-1) {
+                resultString += (std::to_string(goldbachResults[0][i]) + " , ");
+              } else {
+                resultString += std::to_string(goldbachResults[0][i]);
+              }
+            }
+          }
+        } else {
+          // positivo
+          resultString = std::to_string(goldbachResults[0].size()/2) + " sums";
+        }
+      }
+      httpResponse.body() << "<!DOCTYPE html>\n"
+                          << "<html lang=\"en\">\n"
+                          << "<head><meta charset=\"ascii\"/><title>" << title << "</title></head>\n"
+                          << "<body>\n"
+                          << "<h1>" << title << "</h1>\n"
+                          << "<p>Results for " << numbers[0] << ": " << resultString << "</p>\n"  // Cambiado para eliminar la repetición del número
+                          << "<a href=\"/gold\">Try another number</a>\n"
+                          << "</body>\n"
+                          << "</html>\n";
+      return httpResponse.send();
     } else {
-        return serveGoldInvalidRequest(httpResponse);
+      return serveGoldInvalidRequest(httpResponse);
     }
-}
+  }
 
 bool GoldWebApp::serveGoldInvalidRequest(HttpResponse& httpResponse) {
   std::string title = "Invalid request";

@@ -17,22 +17,22 @@ bool goldbach::isPrime(long long num) {
     return true;
 }
 
-std::vector<std::vector<int>> goldbach::calculateAndPrintSums(std::vector<int> numbers) {
+std::vector<std::vector<int>> goldbach::calculateSums(std::vector<int> numbers) {
   int size = numbers.size();
   int number = 0;
   std::vector<int> tempVector = {};
 
   for (int index = 0; index < size; index++) {
-    number = std::abs(numbers[i]);
+    number = std::abs(numbers[index]);
 
     if (number > 5) {
       if (number % 2 == 0) {
         for (int i = 2; i <= number / 2; ++i) {
-          for (int j = i ; <= number / 2; ++j) {
+          for (int j = i ; j <= number / 2; ++j) {
             if(isPrime(i) && isPrime(j)) {
               if (i + j == number) {
-                this->tempVector.push_back(i);
-                this->tempVector.push_back(j);
+                tempVector.push_back(i);
+                tempVector.push_back(j);
               }
             }
             
@@ -44,9 +44,9 @@ std::vector<std::vector<int>> goldbach::calculateAndPrintSums(std::vector<int> n
             for (int k = j; k <= number / 2; ++k) {
               if(isPrime(i) && isPrime(j) && isPrime(k)) {
                 if (i + j == number) {
-                  this->tempVector.push_back(i);
-                  this->tempVector.push_back(j);
-                  this->tempVector.push_back(k);
+                  tempVector.push_back(i);
+                  tempVector.push_back(j);
+                  tempVector.push_back(k);
                 }
               }
             } 

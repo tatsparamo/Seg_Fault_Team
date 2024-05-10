@@ -4,16 +4,20 @@
 #include <vector>
 #include <string>
 
+class goldbach {
 //constructor destructor
 public:
     goldbach();
     ~goldbach();
 
     // declaraciones de las funciones
-    std::string calculateAndPrintSums(long long number);  // Usa std::string
+    std::vector<std::vector<int>> calculateSums(std::vector<int> numbers);  // vector
     bool isPrime(long long num);
 
 private:
     std::vector<std::vector<int>> resultVector;
 
-#endif
+
+};
+
+#endif // GoldWEBAPP_HPP

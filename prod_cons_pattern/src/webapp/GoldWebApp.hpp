@@ -43,6 +43,7 @@ class GoldWebApp : public HttpApp {
   /// handled by another application
   bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse);
   bool serveGoldInvalidRequest(HttpResponse& httpResponse);
+  goldbach goldbach;
 };
 
 #endif  // GoldWEBAPP_HPP

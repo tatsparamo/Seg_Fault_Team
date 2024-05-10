@@ -77,12 +77,6 @@ class HttpServer : public TcpServer {
   //TODO: vector de HttpConnectionHandler
 
  public:
-  //TODO: server tiene que ser singleton
-  //TODO: constructor y destructor deben ser privados (ver Log)
-  /// Constructor
-  HttpServer();
-  /// Destructor
-  ~HttpServer();
   /// Registers a web application to the chain
   void chainWebApp(HttpApp* application);
   /// Start the web server for listening client connections and HTTP requests
@@ -95,6 +89,7 @@ class HttpServer : public TcpServer {
   /// For each accepted connection request, the virtual onConnectionAccepted()
   /// will be called. Inherited classes must override that method
   void listenForever(const char* port);
+  static HttpServer& getInstance();
 
  protected:
   /// Analyze the command line arguments
@@ -124,6 +119,12 @@ class HttpServer : public TcpServer {
   /// If you want to override this method, create a web app, e.g NotFoundWebApp
   /// that reacts to all URIs, and chain it as the last web app
   bool serveNotFound(HttpRequest& httpRequest, HttpResponse& httpResponse);
+
+  private:
+  /// Constructor
+  HttpServer();
+  /// Destructor
+  ~HttpServer();
 };
 
 #endif  // HTTPSERVER_H

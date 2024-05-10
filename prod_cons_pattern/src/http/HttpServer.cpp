@@ -21,10 +21,15 @@ const char* const usage =
     DEFAULT_PORT "\n"
   "  handlers     Number of connection handler theads\n";
 
-HttpServer::HttpServer() {
+HttpServer::HttpServer(){
 }
 
 HttpServer::~HttpServer() {
+}
+
+HttpServer& HttpServer::getInstance() {
+  static HttpServer httpServer;
+  return httpServer;
 }
 
 void HttpServer::listenForever(const char* port) {

@@ -54,7 +54,7 @@ void HttpConnectionHandler::consume(Socket client) {
 
     // This version handles just one client request per connection
     // TODO(you): Remove this break after parallelizing this method
-    
+    break;
   }
 }
 
@@ -72,6 +72,6 @@ bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
   // Log::append(Log::INFO, "request", httpRequest.getMethod()
   //   + ' ' + httpRequest.getURI()
   //   + ' ' + httpRequest.getHttpVersion());
-
-  return this->route(httpRequest, httpResponse);
+  // TODO: ver como pasar route y ServerNotFound aqui para usarlos
+  // return HttpServer::getInstance().route(httpRequest, httpResponse); ???
 }

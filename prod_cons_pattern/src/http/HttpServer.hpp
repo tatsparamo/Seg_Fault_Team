@@ -10,6 +10,8 @@
 #include "HttpResponse.hpp"
 #include "HttpServer.hpp"
 #include "Socket.hpp"
+// Declaración hacia adelante
+class HttpConnectionHandler;
 #include "HttpConnectionHandler.hpp"
 #include "Queue.hpp"
 
@@ -92,7 +94,7 @@ class HttpServer : public TcpServer {
   /// structures
   void stopApps();
   /// This method is called each time a client connection request is accepted.
-  void handleClientConnection(Socket& client) override;
+  void inline handleClientConnection(Socket& client) override;
 
  public:
   /// Registers a web application to the chain
@@ -108,6 +110,7 @@ class HttpServer : public TcpServer {
   /// will be called. Inherited classes must override that method
   void listenForever(const char* port);
   static HttpServer& getInstance();
+  void finalServer();
 
   private:
   /// Constructor

@@ -6,13 +6,16 @@
 #include "HttpRequest.hpp"
 #include "HttpServer.hpp"
 #include "NetworkAddress.hpp"
+#include "Socket.hpp"
 
-HttpConnectionHandler::HttpConnectionHandler(std::vector<HttpApp*>* applications,  
-  Queue<Socket>* queueSockets) {
-    // probablemente esta inicializacion no sea funcional
-  this->applications = nullptr;
-  this->queueSockets = nullptr;
-}
+
+HttpConnectionHandler::HttpConnectionHandler(
+  std::vector<HttpApp*>* applications = nullptr,
+  // create a queue of sockets
+  Queue<Socket>* queueSockets = nullptr):
+  applications(applications) {
+    this->consumingQueue = queueSockets;
+  }
 
 int HttpConnectionHandler::run() {
   // Start the forever loop to consume all the messages that arrive

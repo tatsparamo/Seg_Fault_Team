@@ -54,7 +54,8 @@ int HttpServer::run(int argc, char* argv[]) {
 
       // Crear instancias de la cadena de produccion 
       // TODO resize del vector de HttpConnectionHandler
-      this->connections.resize(this->connectionCount);
+      this->applications.reserve(this->connectionCount);
+      // this->connections.resize(this->connectionCount);
       // TODO crear las instancias de HttpConnectionHandler (dentro de un for)
       // TODO setear la consumingQueue de cada HttpConnectionHandler
       for (int index = 0 ;  index < this->connectionCount ; index++) {
@@ -62,6 +63,7 @@ int HttpServer::run(int argc, char* argv[]) {
           (&this->applications, &this->consumingQueue));
         
        // inicializa el thread? 
+       this->connections[index]->startThread();
       }
 
       // TODO start todo los threads
@@ -88,6 +90,8 @@ int HttpServer::run(int argc, char* argv[]) {
     // TODO la condición de parada en un Socket()
   }
 
+  // finaliza con la condiicion de parada de los socket
+  this->finalServer();
   // If applications were started
   if (stopApps) {
     this->stopApps();
@@ -140,7 +144,7 @@ bool HttpServer::analyzeArguments(int argc, char* argv[]) {
   return true;
 }
 
-void HttpServer::handleClientConnection(Socket& client) {
+void inline HttpServer::handleClientConnection(Socket& client) {
 
   // TODO encolar los Sockets
 
@@ -148,5 +152,19 @@ void HttpServer::handleClientConnection(Socket& client) {
   
   // TODO(you): Move following loop to a consumer HttpConnectionHandler class
   this->consumingQueue.enqueue(client);
+
+}
+// metodo para finalizar el servidor
+void HttpServer::finalServer(){
+  // hasta la cantidad de sockets que envia httpserver
+  for (int index = 0; index < this->connectionCount; ++index){
+    this->consumingQueue.enqueue(Socket());
+  }
+
+  for (int index = 0; index < this->connectionCount; ++index) {
+    // wait de los threads de sockets
+    this->connections[index]->waitToFinish();  
+  }
+  std::cout << "Threads close ..." << std::endl;
 
 }

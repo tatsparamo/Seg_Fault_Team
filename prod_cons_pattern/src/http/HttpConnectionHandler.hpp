@@ -3,6 +3,7 @@
 #ifndef HTTPCONNECTIONHANDLER_H
 #define HTTPCONNECTIONHANDLER_H
 
+#include <vector>
 #include "common.hpp"
 #include "Socket.hpp"
 #include "Queue.hpp"
@@ -17,7 +18,8 @@
 @brief Base class for all web applications that can be registered with the
 web server.
 */
-class HttpConnectionHandler : public virtual Consumer<Socket>{
+class HttpApp;
+class HttpConnectionHandler: public virtual Consumer<Socket>{
   /// Web application objects are usually complex. This base class does not
   /// require child classes to allow copying
   DISABLE_COPY(HttpConnectionHandler);
@@ -39,7 +41,6 @@ protected:
   Queue<Socket>* queueSockets;
   int run();
   void consume(Socket data); 
-  bool handleHttpRequest(HttpRequest& httpRequest, HttpResponse& httpResponse);
   /// Called each time an HTTP request is received. Web server should analyze
   /// the request object and assemble a response with the response object.
   /// Finally send the response calling the httpResponse.send() method.

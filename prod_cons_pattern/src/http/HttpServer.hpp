@@ -11,6 +11,7 @@
 #include "HttpServer.hpp"
 #include "Socket.hpp"
 #include "HttpConnectionHandler.hpp"
+#include "Queue.hpp"
 
 #define DEFAULT_PORT "8080"
 
@@ -71,10 +72,14 @@ class HttpServer : public TcpServer {
   /// call the httpResponse.send() and the chain stops. If no web app serves
   /// the request, the not found page will be served.
   std::vector<HttpApp*> applications;
+  int connectionCount;
   
   //TODO: crear una cola de Sockets
 
+  Queue<Socket>* socketQueue;
+
   //TODO: vector de HttpConnectionHandler
+  std::vector<HttpConnectionHandler*> connections;
 
  public:
   /// Registers a web application to the chain
@@ -103,22 +108,6 @@ class HttpServer : public TcpServer {
   void stopApps();
   /// This method is called each time a client connection request is accepted.
   void handleClientConnection(Socket& client) override;
-  /// Called each time an HTTP request is received. Web server should analyze
-  /// the request object and assemble a response with the response object.
-  /// Finally send the response calling the httpResponse.send() method.
-  /// @return true on success and the server will continue handling further
-  /// HTTP requests, or false if server should stop accepting requests from
-  /// this client (e.g: HTTP/1.0)
-  virtual bool handleHttpRequest(HttpRequest& httpRequest,
-    HttpResponse& httpResponse);
-  /// Route, that provide an answer according to the URI value
-  /// For example, home page is handled different than a number
-  bool route(HttpRequest& httpRequest, HttpResponse& httpResponse);
-  /// Sends a page for a non found resouce in this server. This method is called
-  /// if none of the registered web applications handled the request.
-  /// If you want to override this method, create a web app, e.g NotFoundWebApp
-  /// that reacts to all URIs, and chain it as the last web app
-  bool serveNotFound(HttpRequest& httpRequest, HttpResponse& httpResponse);
 
   private:
   /// Constructor

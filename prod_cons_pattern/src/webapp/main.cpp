@@ -20,7 +20,7 @@
 int main(int argc, char* argv[]) {
   // Create the web server
   // TODO(you): server debe ser singleton
-  HttpServer httpServer;
+  HttpServer& httpServer = HttpServer::getInstance();
 
   // Create the main web application for the homepage
   MainWebApp mainWebApp;

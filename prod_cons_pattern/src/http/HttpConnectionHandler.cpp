@@ -7,25 +7,20 @@
 #include "HttpServer.hpp"
 #include "NetworkAddress.hpp"
 
-HttpConnectionHandler::HttpConnectionHandler(std::vector<HttpApp*> applications) {
-  this->applications = applications;
+HttpConnectionHandler::HttpConnectionHandler(std::vector<HttpApp*>* applications,  
+  Queue<Socket>* queueSockets) {
+    // probablemente esta inicializacion no sea funcional
+  this->applications = nullptr;
+  this->queueSockets = nullptr;
 }
 
 int HttpConnectionHandler::run() {
   // Start the forever loop to consume all the messages that arrive
   this->consumeForever();
-
-  // If the forever loop finished, no more messages will arrive
-  // Print statistics
-  // Log::append(Log::INFO, "Consumer", std::to_string(this->receivedMessages)
-  //   + " menssages consumed");
-  // return EXIT_SUCCESS;
-  return 0;
+  return EXIT_SUCCESS;
 }
 
 void HttpConnectionHandler::consume(Socket client) {
-  (void)client; // no se si hay que hacerlo
- // ++this->receivedMessages;
  // TODO(you): Move following loop to a consumer HttpConnectionHandler class
 
   // While the same client asks for HTTP requests in the same connection
@@ -54,29 +49,7 @@ void HttpConnectionHandler::consume(Socket client) {
       client.close();
       break;
     }
-
-    // This version handles just one client request per connection
-    // TODO(you): Remove this break after parallelizing this method
-    break;
   }
-}
-
-
-bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
-    HttpResponse& httpResponse) {
-  // Print IP and port from client
-  // ESTO DEBERIA FUNCIONAR ACA
-  // const NetworkAddress& address = httpRequest.getNetworkAddress();
-  // Log::append(Log::INFO, "connection",
-  //   std::string("connection established with client ") + address.getIP()
-  //   + " port " + std::to_string(address.getPort()));
-
-  // // Print HTTP request
-  // Log::append(Log::INFO, "request", httpRequest.getMethod()
-  //   + ' ' + httpRequest.getURI()
-  //   + ' ' + httpRequest.getHttpVersion());
-  // TODO: ver como pasar route y ServerNotFound aqui para usarlos
-  // return HttpServer::getInstance().route(httpRequest, httpResponse); ???
 }
 
 bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
@@ -97,9 +70,9 @@ bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
 
 bool HttpConnectionHandler::route(HttpRequest& httpRequest, HttpResponse& httpResponse) {
   // Traverse the chain of applications
-  for (size_t index = 0; index < this->applications.size(); ++index) {
+  for (size_t index = 0; index < (*this->applications).size(); ++index) {
     // If this application handles the request
-    HttpApp* app = this->applications[index];
+    HttpApp* app = (*this->applications)[index];
     if (app->handleHttpRequest(httpRequest, httpResponse)) {
       return true;
     }

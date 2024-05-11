@@ -6,6 +6,11 @@
 
 class goldbach {
 //constructor destructor
+
+
+protected:
+    // vector de resultados
+    std::vector<std::vector<int>> resultVector;
 public:
     goldbach();
     ~goldbach();
@@ -13,11 +18,6 @@ public:
     // declaraciones de las funciones
     std::vector<std::vector<int>> calculateSums(std::vector<int> numbers);  // vector
     bool isPrime(long long num);
-
-private:
-    std::vector<std::vector<int>> resultVector;
-
-
 };
 
 #endif // GoldWEBAPP_HPP

@@ -72,6 +72,7 @@ class HttpServer : public TcpServer {
   /// call the httpResponse.send() and the chain stops. If no web app serves
   /// the request, the not found page will be served.
   std::vector<HttpApp*> applications;
+  Queue<Socket> consumingQueue;
   int connectionCount;
   
   //TODO: crear una cola de Sockets
@@ -80,6 +81,18 @@ class HttpServer : public TcpServer {
 
   //TODO: vector de HttpConnectionHandler
   std::vector<HttpConnectionHandler*> connections;
+
+  /// Analyze the command line arguments
+  /// @return true if program can continue execution, false otherwise
+  bool analyzeArguments(int argc, char* argv[]);
+  /// Start all registered applications, given them a chance to build their
+  /// data structures just before starting to run
+  void startApps();
+  /// Stop all running applications, given them a chance to clean their data
+  /// structures
+  void stopApps();
+  /// This method is called each time a client connection request is accepted.
+  void handleClientConnection(Socket& client) override;
 
  public:
   /// Registers a web application to the chain
@@ -95,19 +108,6 @@ class HttpServer : public TcpServer {
   /// will be called. Inherited classes must override that method
   void listenForever(const char* port);
   static HttpServer& getInstance();
-
- protected:
-  /// Analyze the command line arguments
-  /// @return true if program can continue execution, false otherwise
-  bool analyzeArguments(int argc, char* argv[]);
-  /// Start all registered applications, given them a chance to build their
-  /// data structures just before starting to run
-  void startApps();
-  /// Stop all running applications, given them a chance to clean their data
-  /// structures
-  void stopApps();
-  /// This method is called each time a client connection request is accepted.
-  void handleClientConnection(Socket& client) override;
 
   private:
   /// Constructor

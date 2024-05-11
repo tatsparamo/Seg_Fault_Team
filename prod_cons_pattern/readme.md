@@ -13,7 +13,7 @@
 - [ ] . . .
 
 ## To do list [Code] <a name="To-do"></a>
-La etiqueta que se muestra de esta forma ```beto.cpp``` es el archivo donde se encuentra el to do, ademas hay partes donde alberto ayuda a como hacer las cosas y es lo que esta marcado con el minuto aproximado donde empieza a hablar sobre eso 
+La etiqueta que se muestra de esta forma ```beto.cpp``` es el archivo donde se encuentra el to do, ademas hay partes donde alberto ayuda a como hacer las cosas y es lo que esta marcado con el minuto aproximado donde empieza a hablar sobre eso
 
 - [ ] Register a signal handler for Ctrl+C and kill, and stop the server ```main.cpp```
 - [ ] Server debe ser singleton ```main.cpp```

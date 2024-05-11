@@ -17,7 +17,7 @@
 @brief Base class for all web applications that can be registered with the
 web server.
 */
-class HttpConnectionHandler : public Consumer<Socket>{
+class HttpConnectionHandler : public virtual Consumer<Socket>{
   /// Web application objects are usually complex. This base class does not
   /// require child classes to allow copying
   DISABLE_COPY(HttpConnectionHandler);
@@ -26,20 +26,20 @@ class HttpConnectionHandler : public Consumer<Socket>{
   // TODO: pasar puntero a el vector de aplicaciones para que el metodo 
   // TODO: Route pueda utilizar el vector
   /// Constructor
-  HttpConnectionHandler(std::vector<HttpApp*> applications);
+  HttpConnectionHandler(std::vector<HttpApp*>* applications, 
+    Queue<Socket>* queueSockets);
   /// Destructor
   ~HttpConnectionHandler() = default;
   // consume los sockets
 
-  int run() override;
-
-  void consume(Socket data) override; 
-
-  bool handleHttpRequest(HttpRequest& httpRequest, HttpResponse& httpResponse);
-
 protected:
   // puntero a applications para que route las use
-  std::vector<HttpApp*> applications;
+  // para manejar un puntero al vector y no solamente un vector
+  std::vector<HttpApp*>* applications;
+  Queue<Socket>* queueSockets;
+  int run();
+  void consume(Socket data); 
+  bool handleHttpRequest(HttpRequest& httpRequest, HttpResponse& httpResponse);
   /// Called each time an HTTP request is received. Web server should analyze
   /// the request object and assemble a response with the response object.
   /// Finally send the response calling the httpResponse.send() method.
@@ -47,9 +47,11 @@ protected:
   /// HTTP requests, or false if server should stop accepting requests from
   /// this client (e.g: HTTP/1.0)
   bool handleHttpRequest(HttpRequest& httpRequest, HttpResponse& httpResponse);
+
   /// Route, that provide an answer according to the URI value
   /// For example, home page is handled different than a number
   bool route(HttpRequest& httpRequest, HttpResponse& httpResponse);
+
   /// Sends a page for a non found resouce in this server. This method is called
   /// if none of the registered web applications handled the request.
   /// If you want to override this method, create a web app, e.g NotFoundWebApp

@@ -38,6 +38,7 @@ class FactWebApp : public HttpApp {
   /// handled by another application
   bool serveFactorization(HttpRequest& httpRequest, HttpResponse& httpResponse);
   bool serveInvalidRequest(HttpResponse& httpResponse);
+  bool serveInvalidNumber(HttpResponse& httpResponse, const std::string& number);
 
   bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse);
   bool serveGoldInvalidRequest(HttpResponse& httpResponse);

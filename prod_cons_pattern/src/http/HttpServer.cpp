@@ -102,6 +102,7 @@ int HttpServer::run(int argc, char* argv[]) {
   return EXIT_SUCCESS;
 }
 
+
 void HttpServer::startApps() {
   for (size_t index = 0; index < this->applications.size(); ++index) {
     this->applications[index]->start();
@@ -139,21 +140,21 @@ bool HttpServer::analyzeArguments(int argc, char* argv[]) {
   if(argc == 3) {
     this->port = argv[1];
     this->connectionCount = std::stoi(argv[2]);
+  } else {
+    this->connectionCount = std::thread::hardware_concurrency();
   }
 
   return true;
 }
 
 void inline HttpServer::handleClientConnection(Socket& client) {
-
   // TODO encolar los Sockets
-
   // TODO mover todo el codigo de abajo a HttpConnectionHandler
-  
   // TODO(you): Move following loop to a consumer HttpConnectionHandler class
   this->consumingQueue.enqueue(client);
 
 }
+
 // metodo para finalizar el servidor
 void HttpServer::finalServer(){
   // hasta la cantidad de sockets que envia httpserver

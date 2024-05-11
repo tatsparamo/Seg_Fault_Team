@@ -33,7 +33,7 @@ int main(int argc, char* argv[]) {
   // httpServer.chainWebApp(&factWebApp);
 
   HttpServer::getInstance().chainWebApp(&mainWebApp);
-  //HttpServer::getInstance().chainWebApp(&factWebApp);
+  HttpServer::getInstance().chainWebApp(&factWebApp);
   //httpServer.chainWebApp(&goldWebApp);
   // Run the web server
   return HttpServer::getInstance().run(argc, argv);

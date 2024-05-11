@@ -1,18 +1,18 @@
-// Copyright 2021 Jeisson Hidalgo-Cespedes. Universidad de Costa Rica. CC BY 4.0
+// // Copyright 2021 Jeisson Hidalgo-Cespedes. Universidad de Costa Rica. CC BY 4.0
 
-#ifndef GOLDWEBAPP_HPP
-#define GOLDWEBAPP_HPP
+// #ifndef GOLDWEBAPP_HPP
+// #define GOLDWEBAPP_HPP
 
-#include "HttpApp.hpp"
-#include "goldbach.hpp"
-#include "GoldWebApp.hpp"
-#include "FactWebApp.hpp"
-#include "HttpRequest.hpp"
-#include "HttpResponse.hpp"
+// #include "HttpApp.hpp"
+// #include "goldbach.hpp"
+// #include "GoldWebApp.hpp"
+// #include "FactWebApp.hpp"
+// #include "HttpRequest.hpp"
+// #include "HttpResponse.hpp"
 
-/**
-@brief A web application that calculates goldbach sums
-*/
+// /**
+// @brief A web application that calculates goldbach sums
+// */
 // class GoldWebApp : public HttpApp {
 //   /// Objects of this class cannot be copied
 //   DISABLE_COPY(GoldWebApp);
@@ -43,7 +43,7 @@
 //   /// handled by another application
 //   bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse);
 //   bool serveGoldInvalidRequest(HttpResponse& httpResponse);
-//   //goldbach goldbach;
+//   goldbach goldbachObj;
 // };
 
-#endif  // GoldWEBAPP_HPP
+// #endif  // GOLDWEBAPP_HPP

@@ -1,4 +1,4 @@
-// // Copyright 2024 Tatiana Paramo & Giuliana Ortega. Universidad de Costa Rica.
+// // // Copyright 2024 Tatiana Paramo & Giuliana Ortega. Universidad de Costa Rica.
 
 // #include <algorithm>
 // #include <cassert>
@@ -38,9 +38,7 @@
 //   return false;
 // }
 
-// /**
-//  * 
-// go
+
 // // TODO(you): Fix code redundancy in the following methods
 
 // bool GoldWebApp::serveHomepage(HttpRequest& httpRequest
@@ -70,7 +68,7 @@
 //   // Send the response to the client (user agent)
 //   return httpResponse.send();
 // }
-// */
+
 
 
 
@@ -78,63 +76,70 @@
 //     std::smatch matches;
 //     std::regex inQuery("^/gold/gold\\?number=(-?\\d+)$");
 //     std::vector<int> numbers;
-//     std::string resultString = "";
+//     std::string finalResultString = "";
+//     std::string tempResultString = "";
 
 //     if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
 //       int sizeMatches = matches.size();
 //       for (int i = 0; i < sizeMatches; i++) {
 //         numbers.push_back(std::stoi(matches[i]));
 //       }
-//       std::vector<std::vector<int>> goldbachResults = this->goldbach.calculateSums(numbers);
+//       std::vector<std::vector<int>> goldbachResults = this->goldbachObj.calculateSums(numbers);
 //       std::string title = "Goldbach's Conjecture";
 //       httpResponse.setHeader("Server", "AttoServer v1.0");
 //       httpResponse.setHeader("Content-type", "text/html; charset=ascii");
-//       if(numbers[0] % 2 == 0) {
-//         // par
-//         if(numbers[0] < 0) {
-//           // negativo
-//           for (int i = 0; i < goldbachResults[0].size(); i++) {
-//             if (i == 0 || (i % 2 != 0 && i != goldbachResults[0].size()-1)) {
-//               resultString += (std::to_string(goldbachResults[0][i]) + " + ");
-//             } else {
-//               if (i != goldbachResults[0].size()-1) {
-//                 resultString += (std::to_string(goldbachResults[0][i]) + " , ");
-//               } else {
-//                 resultString += std::to_string(goldbachResults[0][i]);
-//               }
+//       for(int i = 0; i < numbers.size(); i++) {
+//         if(numbers[i] % 2 == 0) {
+//             // par
+//             if(numbers[i] < 0) {
+//             // negativo
+//             for (int j = 0; j < goldbachResults[i].size(); j++) {
+//                 if (j == 0 || (j % 2 != 0 && j != goldbachResults[i].size()-1)) {
+//                 tempResultString += (std::to_string(goldbachResults[i][j]) + " + ");
+//                 } else {
+//                 if (j != goldbachResults[i].size()-1) {
+//                     tempResultString += (std::to_string(goldbachResults[i][j]) + " , ");
+//                 } else {
+//                     tempResultString += std::to_string(goldbachResults[i][j]);
+//                 }
+//                 }
 //             }
-//           }
-//           // impar
-//         } else {
-//           // positivo
-//           resultString = std::to_string(goldbachResults[0].size()/2) + " sums";
-//         }
-//       } else {
-//         //impar
-//         if(numbers[0] < 0) {
-//           //negativo
-//           for (int i = 0; i < goldbachResults[0].size(); i++) {
-//             if (i == 0 || (i % 3 != 0 && i != goldbachResults[0].size()-1)) {
-//               resultString += (std::to_string(goldbachResults[0][i]) + " + ");
+//             // impar
 //             } else {
-//               if (i != goldbachResults[0].size()-1) {
-//                 resultString += (std::to_string(goldbachResults[0][i]) + " , ");
-//               } else {
-//                 resultString += std::to_string(goldbachResults[0][i]);
-//               }
+//             // positivo
+//             tempResultString = std::to_string(goldbachResults[i].size()/2) + " sums";
 //             }
-//           }
 //         } else {
-//           // positivo
-//           resultString = std::to_string(goldbachResults[0].size()/2) + " sums";
+//             //impar
+//             if(numbers[i] < 0) {
+//             //negativo
+//             for (int j = 0; j < goldbachResults[i].size(); j++) {
+//                 if (j == 0 || (j % 3 != 0 && j != goldbachResults[i].size()-1)) {
+//                 tempResultString += (std::to_string(goldbachResults[i][j]) + " + ");
+//                 } else {
+//                 if (j != goldbachResults[i].size()-1) {
+//                     tempResultString += (std::to_string(goldbachResults[i][j]) + " , ");
+//                 } else {
+//                     tempResultString += std::to_string(goldbachResults[i][j]);
+//                 }
+//                 }
+//             }
+//             } else {
+//             // positivo
+//             tempResultString = std::to_string(goldbachResults[i].size()/2) + " sums";
+//             }
 //         }
+//         finalResultString += tempResultString;
+//         finalResultString += "\n";
+//         tempResultString = "";
 //       }
+      
 //       httpResponse.body() << "<!DOCTYPE html>\n"
 //                           << "<html lang=\"en\">\n"
 //                           << "<head><meta charset=\"ascii\"/><title>" << title << "</title></head>\n"
 //                           << "<body>\n"
 //                           << "<h1>" << title << "</h1>\n"
-//                           << "<p>Results for " << numbers[0] << ": " << resultString << "</p>\n"  // Cambiado para eliminar la repetición del número
+//                           << "<p>Results for " << numbers[0] << ": " << finalResultString << "</p>\n"  // Cambiado para eliminar la repetición del número
 //                           << "<a href=\"/gold\">Try another number</a>\n"
 //                           << "</body>\n"
 //                           << "</html>\n";

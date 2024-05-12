@@ -27,13 +27,14 @@ int main(int argc, char* argv[]) {
   // Create a factorization web application, and other apps if you want
   FactWebApp factWebApp;
   // Create a goldbach sums web application, and other apps if you want
- // GoldWebApp goldWebApp;
+  GoldWebApp goldWebApp;
   // Register the web application(s) with the web server
   // httpServer.chainWebApp(&mainWebApp);
   // httpServer.chainWebApp(&factWebApp);
 
   HttpServer::getInstance().chainWebApp(&mainWebApp);
   HttpServer::getInstance().chainWebApp(&factWebApp);
+  HttpServer::getInstance().chainWebApp(&goldWebApp);
   //httpServer.chainWebApp(&goldWebApp);
   // Run the web server
   return HttpServer::getInstance().run(argc, argv);

@@ -4,7 +4,7 @@
 #include <vector>
 #include <string>
 
-class goldbach {
+class GoldBachSolver {
 //constructor destructor
 
 
@@ -12,12 +12,12 @@ protected:
     // vector de resultados
     std::vector<std::vector<int>> resultVector;
 public:
-    goldbach();
-    ~goldbach();
+    GoldBachSolver();
+    ~GoldBachSolver();
 
     // declaraciones de las funciones
-    std::vector<std::vector<int>> calculateSums(std::vector<int> numbers);  // vector
-    bool isPrime(long long num);
+    bool isPrime(int64_t num);
+    std::vector<std::vector<int64_t>> calculateSums(std::vector<int64_t> numbers);
 };
 
-#endif // GoldWEBAPP_HPP
+#endif

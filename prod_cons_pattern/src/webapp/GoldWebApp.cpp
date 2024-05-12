@@ -131,7 +131,7 @@ bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpRespo
                     httpResponse.body() << "<p>" << number << ": " << goldbachResults.size() << " sumas";
                     
                     // Para números negativos o si hay resultados, mostrarlos
-                    if (num < 0 || goldbachResults.size() > 0) {
+                    if (num < 0 && goldbachResults.size() > 0) {
                         httpResponse.body() << ": ";
                         for (const auto& sum : goldbachResults) {
                             bool first = true;

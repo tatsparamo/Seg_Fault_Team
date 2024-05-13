@@ -7,7 +7,6 @@
 #include <stdexcept>
 #include <string>
 #include <numeric> 
-#include "PrimeFactSolver.hpp"
 #include "FactWebApp.hpp"
 #include "GoldWebApp.hpp"
 #include "HttpRequest.hpp"
@@ -95,6 +94,7 @@ std::string decodeURL(const std::string &url) {
 
 bool FactWebApp::serveFactorization(HttpRequest& httpRequest, HttpResponse& httpResponse) {
     // Intenta encontrar la correspondencia con la expresión regular para extraer números
+    PrimeFactSolver prime; 
     std::smatch matches;
     std::regex inQuery("^/fact/fact(/|\\?numbers=)(.*)$");
     if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
@@ -119,7 +119,7 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest, HttpResponse& http
         }
 
         // Realiza la factorización de todos los números y obtiene los resultados
-        auto results = factorize_vector(numbers);
+        std::vector<std::pair<int64_t, std::vector<std::pair<int64_t, int>>>> results = prime.factorize_vector(numbers);
 
         // Configura los encabezados y el título de la página de respuesta
         std::string title = "Prime Factorization Results";

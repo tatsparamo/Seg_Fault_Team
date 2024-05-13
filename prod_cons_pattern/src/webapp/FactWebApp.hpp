@@ -4,6 +4,7 @@
 #define FACTWEBAPP_HPP
 
 #include "HttpApp.hpp"
+#include "PrimeFactSolver.hpp"
 
 /**
 @brief A web application that calculates prime factors
@@ -42,6 +43,7 @@ class FactWebApp : public HttpApp {
 
   bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse);
   bool serveGoldInvalidRequest(HttpResponse& httpResponse);
+
 };
 
 #endif  // FACTWEBAPP_HPP

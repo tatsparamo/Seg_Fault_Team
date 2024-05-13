@@ -1,23 +1,20 @@
-#ifndef GOLDBACH_HPP
-#define GOLDBACH_HPP
+#ifndef GOLDBACHSOLVER_H
+#define GOLDBACHSOLVER_H
 
 #include <vector>
-#include <string>
+#include <cstdint>
 
 class GoldBachSolver {
-//constructor destructor
 
-
-protected:
-    // vector de resultados
-    std::vector<std::vector<int>> resultVector;
-public:
-    GoldBachSolver();
-    ~GoldBachSolver();
-
-    // declaraciones de las funciones
-    bool isPrime(int64_t num);
-    std::vector<std::vector<int64_t>> calculateSums(std::vector<int64_t> numbers);
+	protected:
+		// vector de resultados
+		std::vector<std::vector<int64_t>> resultVector;
+	public:
+		GoldBachSolver();
+		~GoldBachSolver();
+		// Declaraciones de las funciones
+		bool isPrime(int64_t num);
+		std::vector<std::vector<int64_t>> calculateSums(std::vector<int64_t> numbers);
 };
 
-#endif
+#endif // GOLDBACHSOLVER_H

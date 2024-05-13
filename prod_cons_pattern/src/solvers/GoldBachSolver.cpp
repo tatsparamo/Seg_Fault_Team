@@ -3,6 +3,7 @@
 #include <cmath>
 #include <sstream>
 #include <vector>
+#include <cstdint>
 
 GoldBachSolver::GoldBachSolver(){}
 GoldBachSolver::~GoldBachSolver(){}

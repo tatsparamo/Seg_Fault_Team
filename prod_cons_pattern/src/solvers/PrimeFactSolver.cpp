@@ -1,10 +1,9 @@
 #include "PrimeFactSolver.hpp"
-#include <iostream>
-#include <sstream>
+#include <utility>
 #include <cmath>
 
-// Factoriza un número entero en sus factores primos.
-std::vector<std::pair<int64_t, int>> factorize(int64_t n) {
+// Implementación del método para factorizar un número en sus factores primos.
+std::vector<std::pair<int64_t, int>> PrimeFactSolver::factorize(int64_t n) {
     std::vector<std::pair<int64_t, int>> factors;
     if (n <= 1) return factors; // Retorna vacío si n es 1 o menos.
 
@@ -31,8 +30,8 @@ std::vector<std::pair<int64_t, int>> factorize(int64_t n) {
     return factors;
 }
 
-// Factoriza un vector de números en sus factores primos, preservando el orden de entrada.
-std::vector<std::pair<int64_t, std::vector<std::pair<int64_t, int>>>> factorize_vector(const std::vector<int64_t>& numbers) {
+// Implementación del método para factorizar un vector de números en sus factores primos.
+std::vector<std::pair<int64_t, std::vector<std::pair<int64_t, int>>>> PrimeFactSolver::factorize_vector(const std::vector<int64_t>& numbers) {
     std::vector<std::pair<int64_t, std::vector<std::pair<int64_t, int>>>> orderedResults;
     for (int64_t number : numbers) {
         auto factors = factorize(number);

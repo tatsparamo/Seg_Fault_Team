@@ -7,20 +7,26 @@
 #include "MainWebApp.hpp"
 #include "FactWebApp.hpp"
 #include "GoldWebApp.hpp"
+#include <csignal>
+#include <iostream>
+
 
 // TODO(you): Register a signal handler for Ctrl+C and kill, and stop the server
 // TODO(you): Make your signal handler to print the thread id running it
 
-// entradas
-// http://localhost:8080/fact
-// http://localhost:8080/gold
-
+// Función de manejo de señal
+void signal_handler(int signal) {
+  std::cout << "Ctrl+C presionado. Saliendo..." << std::endl;
+  HttpServer::getInstance().stop();
+}
 
 /// Start the web server
 int main(int argc, char* argv[]) {
   // Create the web server
   // TODO(you): server debe ser singleton
-  // HttpServer& httpServer = HttpServer::getInstance();
+
+  signal(SIGINT, signal_handler);
+  signal(SIGTERM, signal_handler);
 
   // Create the main web application for the homepage
   MainWebApp mainWebApp;
@@ -29,13 +35,10 @@ int main(int argc, char* argv[]) {
   // Create a goldbach sums web application, and other apps if you want
   GoldWebApp goldWebApp;
   // Register the web application(s) with the web server
-  // httpServer.chainWebApp(&mainWebApp);
-  // httpServer.chainWebApp(&factWebApp);
 
   HttpServer::getInstance().chainWebApp(&mainWebApp);
   HttpServer::getInstance().chainWebApp(&factWebApp);
   HttpServer::getInstance().chainWebApp(&goldWebApp);
-  //httpServer.chainWebApp(&goldWebApp);
   // Run the web server
   return HttpServer::getInstance().run(argc, argv);
 }

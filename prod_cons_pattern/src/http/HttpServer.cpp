@@ -25,6 +25,10 @@ HttpServer::HttpServer(){
 }
 
 HttpServer::~HttpServer() {
+  // eleminacion de los connections handlers
+  for (int index = 0; index < connectionCount; ++index) {
+    delete(this->connections[index]); 
+  }
 }
 
 HttpServer& HttpServer::getInstance() {
@@ -165,7 +169,8 @@ void HttpServer::finalServer(){
   for (int index = 0; index < this->connectionCount; ++index) {
     // wait de los threads de sockets
     this->connections[index]->waitToFinish();  
+    std::cout << "Threads subprocess close ..." << std::endl;
   }
-  std::cout << "Threads close ..." << std::endl;
+  std::cout << "All Threads close ..." << std::endl;
 
 }

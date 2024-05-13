@@ -1,4 +1,4 @@
-// Copyright 2021 Jeisson Hidalgo-Cespedes. Universidad de Costa Rica. CC BY 4.0
+/// @author Tatiana Paramo, Giuliana Oterga, Andres Murillo, Isabella Rodriguez
 
 #include <cassert>
 #include <stdexcept>
@@ -59,7 +59,6 @@ int HttpServer::run(int argc, char* argv[]) {
       // Crear instancias de la cadena de produccion 
       // TODO resize del vector de HttpConnectionHandler
       this->applications.reserve(this->connectionCount);
-      // this->connections.resize(this->connectionCount);
       // TODO crear las instancias de HttpConnectionHandler (dentro de un for)
       // TODO setear la consumingQueue de cada HttpConnectionHandler
       for (int index = 0 ;  index < this->connectionCount ; index++) {
@@ -169,7 +168,6 @@ void HttpServer::finalServer(){
   for (int index = 0; index < this->connectionCount; ++index) {
     // wait de los threads de sockets
     this->connections[index]->waitToFinish();  
-    std::cout << "Threads subprocess close ..." << std::endl;
   }
   std::cout << "All Threads close ..." << std::endl;
 

@@ -27,33 +27,22 @@ Este proyecto no solo aborda la creación de un servidor web concurrente sino qu
 
 ## Manual de Uso
 ### Construcción y Ejecución
-Este programa está escrito en C, asegurando compatibilidad y rendimiento. Para compilarlo, necesitarás un compilador de C como GCC. El siguiente comando puede ser utilizado para compilar el programa:
-Construcción y Ejecución
+Este programa está escrito en C++, asegurando compatibilidad y rendimiento. Ademas tambien esta usando HTML para poder tener fincionamiento en la web. Para compilarlo, necesitarás un compilador de C++. El siguiente comando puede ser utilizado para compilar el programa:
+
 Abra la ruta del archivo desde la terminal, escriba los siguientes comandos:
 ```
-make
+make 
 ```
-En caso de querer correr el programa con una entrada especifica debe ser de esta forma:
+En caso de querer compilar el programa con una cantidad especifica de nucleos debe usar:
 ```
-bin/goldbach_serial <tests/input001.txt
+make -j<cantidad de nucleos>
 ```
-En caso de querer probar otra entrada se debe usar el siguiente comando:
+Para correr el programa se debe correr el ejecutable que se genera, el cual seria:
 ```
-bin/goldbach_serial < tests/input001.txt | diff - test-small/output001.txt
+bin/prod_cons_pattern
 ```
-Si se quiere comprobar todas las entradas al mismo tiempo se deben ejecutar los siguientes comandos:
-
+Esto mostrara en terminal lo siguiente
 ```
-make clean asan tests
+Info    webserver    Listening on 0.0.0.0 port 8080
 ```
-Lo cual mostrara una salida como esta:
-```
-diff tests/output001.txt <(bin/goldbach_serial < tests/input001.txt) ||:
-diff tests/output002.txt <(bin/goldbach_serial < tests/input002.txt) ||:
-diff tests/output003.txt <(bin/goldbach_serial < tests/input003.txt) ||:
-diff tests/output004.txt <(bin/goldbach_serial < tests/input004.txt) ||:
-diff tests/output005.txt <(bin/goldbach_serial < tests/input005.txt) ||:
-diff tests/output006.txt <(bin/goldbach_serial < tests/input006.txt) ||:
-diff tests/output007.txt <(bin/goldbach_serial < tests/input007.txt) ||:
-diff tests/output008.txt <(bin/goldbach_serial < tests/input008.txt) ||:
-```
+Esto significa que esta habilitado ese puerto en la web, y se podra ir a un navegador y poner el siguiente link:

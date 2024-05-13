@@ -1,4 +1,8 @@
-// Copyright 2021 Jeisson Hidalgo-Cespedes. Universidad de Costa Rica. CC BY 4.0
+/**
+ * @file HttpConnectionHandler.hpp
+ * @author Tatiana Paramo, Giuliana Oterga, Andres Murillo, Isabella Rodriguez
+ * @brief Declaration of HttpConnectionHandler class.
+ */
 
 #ifndef HTTPCONNECTIONHANDLER_H
 #define HTTPCONNECTIONHANDLER_H
@@ -15,49 +19,61 @@
 #include "HttpApp.hpp"
 
 /**
-@brief Base class for all web applications that can be registered with the
-web server.
-*/
-class HttpApp;
+ * @brief Base class for all web applications that can be registered with the
+ * web server.
+ */
 class HttpConnectionHandler: public virtual Consumer<Socket>{
-  /// Web application objects are usually complex. This base class does not
-  /// require child classes to allow copying
   DISABLE_COPY(HttpConnectionHandler);
 
- public:
-  // TODO: pasar puntero a el vector de aplicaciones para que el metodo 
-  // TODO: Route pueda utilizar el vector
-  /// Constructor
+public:
+  /**
+   * @brief Constructor.
+   * @param applications Pointer to the vector of applications.
+   * @param queueSockets Pointer to the queue of sockets.
+   */
   HttpConnectionHandler(std::vector<HttpApp*>* applications, 
     Queue<Socket>* queueSockets);
-  /// Destructor
+
+  /**
+   * @brief Destructor.
+   */
   ~HttpConnectionHandler() = default;
-  // consume los sockets
 
 protected:
-  // puntero a applications para que route las use
-  // para manejar un puntero al vector y no solamente un vector
-  std::vector<HttpApp*>* applications;
-  Queue<Socket>* queueSockets;
+  std::vector<HttpApp*>* applications; ///< Pointer to the vector of applications.
+  Queue<Socket>* queueSockets; ///< Pointer to the queue of sockets.
+
+  /**
+   * @brief Runs the HTTP connection handler.
+   * @return Exit status.
+   */
   int run();
+  /**
+   * @brief Consumes a socket.
+   * @param data The socket to consume.
+   */
   void consume(Socket data); 
-  /// Called each time an HTTP request is received. Web server should analyze
-  /// the request object and assemble a response with the response object.
-  /// Finally send the response calling the httpResponse.send() method.
-  /// @return true on success and the server will continue handling further
-  /// HTTP requests, or false if server should stop accepting requests from
-  /// this client (e.g: HTTP/1.0)
+  /**
+   * @brief Handles an HTTP request.
+   * @param httpRequest The HTTP request.
+   * @param httpResponse The HTTP response.
+   * @return True on success, false otherwise.
+   */
   bool handleHttpRequest(HttpRequest& httpRequest, HttpResponse& httpResponse);
-
-  /// Route, that provide an answer according to the URI value
-  /// For example, home page is handled different than a number
+  /**
+   * @brief Routes the HTTP request.
+   * @param httpRequest The HTTP request.
+   * @param httpResponse The HTTP response.
+   * @return True if the request was routed successfully, false otherwise.
+   */
   bool route(HttpRequest& httpRequest, HttpResponse& httpResponse);
-
-  /// Sends a page for a non found resouce in this server. This method is called
-  /// if none of the registered web applications handled the request.
-  /// If you want to override this method, create a web app, e.g NotFoundWebApp
-  /// that reacts to all URIs, and chain it as the last web app
+  /**
+   * @brief Serves a "not found" response.
+   * @param httpRequest The HTTP request.
+   * @param httpResponse The HTTP response.
+   * @return True if the response was sent successfully, false otherwise.
+   */
   bool serveNotFound(HttpRequest& httpRequest, HttpResponse& httpResponse);
 };
 
-#endif  // HTTPAPP_H
+#endif // HTTPCONNECTIONHANDLER_H

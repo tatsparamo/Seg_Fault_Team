@@ -16,7 +16,7 @@
 
 // Función de manejo de señal
 void signal_handler(int signal) {
-  std::cout << "Ctrl+C presionado. Saliendo..." << std::endl;
+  std::cout << "Ctrl+C held down. Coming out...("<< signal <<")"<< std::endl;
   HttpServer::getInstance().stop();
 }
 

@@ -48,6 +48,9 @@ class GoldWebApp : public HttpApp {
   /// @param httpResponse The HTTP response object.
   /// @return true if the response is sent successfully, false otherwise.
   bool serveGoldInvalidRequest(HttpResponse& httpResponse);
+  std::string goldExtractNumbers(HttpRequest& httpRequest, 
+    HttpResponse& httpResponse);
+  bool goldProcessNumbers(std::string decodedNumbers );
   GoldBachSolver goldbachObj;
 };
 

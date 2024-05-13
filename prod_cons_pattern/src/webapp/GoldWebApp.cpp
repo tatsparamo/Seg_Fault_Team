@@ -90,80 +90,85 @@ std::string goldDecodeURL(const std::string &url) {
     return result;
 }
 
-bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest, 
+std::string GoldWebApp::goldExtractNumbers(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {
-    // Check if URI matches expected pattern for Goldbach numbers input
     std::smatch matches;
+    std::string decodedNumbers;
     std::regex inQuery("^/gold/gold\\?numbers=(.*)$"); // Regex to extract numbers after "numbers="
-
     if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
         // Decode the URL-encoded numbers string
         std::string encodedNumbers = matches[1];
-        std::string decodedNumbers = goldDecodeURL(encodedNumbers);
-
-        std::vector<int64_t> numbers;
-        std::istringstream iss(decodedNumbers);
-        std::string number;
-
-        // Set up HTTP response header
-        std::string title = "Goldbach Conjecture Results";
-        httpResponse.setHeader("Server", "AttoServer v1.0");
-        httpResponse.setHeader("Content-type", "text/html; charset=ascii");
-        httpResponse.body() << "<!DOCTYPE html>\n"
-                            << "<html lang=\"en\">\n"
-                            << "<head><meta charset=\"ascii\"/><title>" << title << "</title></head>\n"
-                            << "<body>\n"
-                            << "<h1>" << title << "</h1>\n";
-
-        // Process each number provided in the query
-        while (std::getline(iss, number, ',')) {
-            try {
-                int64_t num = std::stoll(number);  // Convert string to int64_t
-
-                // Handle numbers ≤ 5 with output "NA"
-                if (std::abs(num) <= 5) {
-                    httpResponse.body() << "<p>" << number << ": NA</p>\n";
-                } else {
-                    // Calculate Goldbach sums using absolute value
-                    std::vector<int64_t> numVec = {std::abs(num)};
-                    std::vector<std::vector<int64_t>> goldbachResults = this->goldbachObj.calculateSums(numVec);
-
-                    // Display the number of sums found
-                    httpResponse.body() << "<p>" << number << ": " << goldbachResults.size() << " sums";
-                    
-                    // For negative numbers or if there are results, display them
-                    if (num < 0 && goldbachResults.size() > 0) {
-                        httpResponse.body() << ": ";
-                        for (const auto& sum : goldbachResults) {
-                            bool first = true;
-                            for (int64_t part : sum) {
-                                if (!first) httpResponse.body() << " + ";
-                                httpResponse.body() << part;  // Print each part of the sum
-                                first = false;
-                            }
-                            // Separate sums with commas unless it's the last one
-                            if (&sum != &goldbachResults.back()) httpResponse.body() << ", ";
-                        }
-                    }
-                    httpResponse.body() << "</p>\n";
-                }
-
-            } catch (const std::exception& e) {
-                // Handle any parsing error
-                httpResponse.body() << "<p>Error: Invalid input detected for '" << number << "'</p>\n";
-                return httpResponse.send();
-            }
-        }
-
-        // Link to try another set of numbers
-        httpResponse.body() << "<a href=\"/gold\">Try another set of numbers</a>\n"
-                            << "</body>\n"
-                            << "</html>\n";
-        return httpResponse.send();
+        decodedNumbers = goldDecodeURL(encodedNumbers);
     } else {
         // Handle invalid requests
         return serveGoldInvalidRequest(httpResponse);
     }
+    return decodedNumbers;
+}
+
+
+bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest, 
+    HttpResponse& httpResponse) {
+    
+    std::string decodedNumbers = goldExtractNumbers(httpRequest, httpResponse);
+    std::istringstream iss(decodedNumbers);
+    int64_t number;
+
+    // Set up HTTP response header
+    std::string title = "Goldbach Conjecture Results";
+    httpResponse.setHeader("Server", "AttoServer v1.0");
+    httpResponse.setHeader("Content-type", "text/html; charset=ascii");
+    httpResponse.body() << "<!DOCTYPE html>\n"
+                        << "<html lang=\"en\">\n"
+                        << "<head><meta charset=\"ascii\"/><title>" << title << "</title></head>\n"
+                        << "<body>\n"
+                        << "<h1>" << title << "</h1>\n";
+
+    // Process each number provided in the query
+    while (std::getline(iss, number, ',')) {
+        try {
+            int64_t num = std::stoll(number);  // Convert string to int64_t
+
+            // Handle numbers ≤ 5 with output "NA"
+            if (std::abs(num) <= 5) {
+                httpResponse.body() << "<p>" << number << ": NA</p>\n";
+            } else {
+                // Calculate Goldbach sums using absolute value
+                std::vector<int64_t> numVec = {std::abs(num)};
+                std::vector<std::vector<int64_t>> goldbachResults = this->goldbachObj.calculateSums(numVec);
+
+                // Display the number of sums found
+                httpResponse.body() << "<p>" << number << ": " << goldbachResults.size() << " sums";
+                
+                // For negative numbers or if there are results, display them
+                if (num < 0 && goldbachResults.size() > 0) {
+                    httpResponse.body() << ": ";
+                    for (const auto& sum : goldbachResults) {
+                        bool first = true;
+                        for (int64_t part : sum) {
+                            if (!first) httpResponse.body() << " + ";
+                            httpResponse.body() << part;  // Print each part of the sum
+                            first = false;
+                        }
+                        // Separate sums with commas unless it's the last one
+                        if (&sum != &goldbachResults.back()) httpResponse.body() << ", ";
+                    }
+                }
+                httpResponse.body() << "</p>\n";
+            }
+
+        } catch (const std::exception& e) {
+            // Handle any parsing error
+            httpResponse.body() << "<p>Error: Invalid input detected for '" << number << "'</p>\n";
+            return httpResponse.send();
+        }
+    }
+
+    // Link to try another set of numbers
+    httpResponse.body() << "<a href=\"/gold\">Try another set of numbers</a>\n"
+                        << "</body>\n"
+                        << "</html>\n";
+    return httpResponse.send();
 }
 
 bool GoldWebApp::serveGoldInvalidRequest(HttpResponse& httpResponse) {

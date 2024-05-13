@@ -1,4 +1,5 @@
-// Copyright 2021 Jeisson Hidalgo-Cespedes. Universidad de Costa Rica. CC BY 4.0
+// Copyright 2021 Jeisson Hidalgo-Cespedes. University of Costa Rica. CC BY 4.0
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
 // Serial web server's initial code for parallelization
 
 #ifdef WEBSERVER
@@ -14,7 +15,7 @@
 // TODO(you): Register a signal handler for Ctrl+C and kill, and stop the server
 // TODO(you): Make your signal handler to print the thread id running it
 
-// Función de manejo de señal
+// Signal handling function
 void signal_handler(int signal) {
   std::cout << "Ctrl+C held down. Coming out...("<< signal <<")"<< std::endl;
   HttpServer::getInstance().stop();
@@ -23,7 +24,7 @@ void signal_handler(int signal) {
 /// Start the web server
 int main(int argc, char* argv[]) {
   // Create the web server
-  // TODO(you): server debe ser singleton
+  // TODO(you): server must be singleton
 
   signal(SIGINT, signal_handler);
   signal(SIGTERM, signal_handler);

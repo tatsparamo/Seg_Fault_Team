@@ -1,4 +1,4 @@
-// // Copyright 2024 Tatiana Paramo & Giuliana Ortega. Universidad de Costa Rica.
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
 
 #include <algorithm>
 #include <cassert>
@@ -73,8 +73,8 @@ bool GoldWebApp::serveHomepage(HttpRequest& httpRequest
 std::string goldDecodeURL(const std::string &url) {
     std::string result;
     char ch;
-    std::string::size_type i; // Cambio de tipo de i a std::string::size_type
-    unsigned int ii; // Cambio de tipo de ii a unsigned int
+    std::string::size_type i; // Change type of i to std::string::size_type
+    unsigned int ii; // Change type of ii to unsigned int
     for (i = 0; i < url.length(); i++) {
         if (int(url[i]) == 37) {
             sscanf(url.substr(i + 1, 2).c_str(), "%x", &ii);
@@ -90,13 +90,14 @@ std::string goldDecodeURL(const std::string &url) {
     return result;
 }
 
-bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse) {
-    // Verificar si la URI coincide con el patrón esperado para la entrada de números de Goldbach
+bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest, 
+    HttpResponse& httpResponse) {
+    // Check if URI matches expected pattern for Goldbach numbers input
     std::smatch matches;
-    std::regex inQuery("^/gold/gold\\?numbers=(.*)$"); // Regex para extraer números después de "numbers="
+    std::regex inQuery("^/gold/gold\\?numbers=(.*)$"); // Regex to extract numbers after "numbers="
 
     if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
-        // Decodificar la cadena de números codificados en URL
+        // Decode the URL-encoded numbers string
         std::string encodedNumbers = matches[1];
         std::string decodedNumbers = goldDecodeURL(encodedNumbers);
 
@@ -104,8 +105,8 @@ bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpRespo
         std::istringstream iss(decodedNumbers);
         std::string number;
 
-        // Configurar el encabezado de la respuesta HTTP
-        std::string title = "Resultados de la Conjetura de Goldbach";
+        // Set up HTTP response header
+        std::string title = "Goldbach Conjecture Results";
         httpResponse.setHeader("Server", "AttoServer v1.0");
         httpResponse.setHeader("Content-type", "text/html; charset=ascii");
         httpResponse.body() << "<!DOCTYPE html>\n"
@@ -114,33 +115,33 @@ bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpRespo
                             << "<body>\n"
                             << "<h1>" << title << "</h1>\n";
 
-        // Procesar cada número proporcionado en la consulta
+        // Process each number provided in the query
         while (std::getline(iss, number, ',')) {
             try {
-                int64_t num = std::stoll(number);  // Convertir cadena a int64_t
+                int64_t num = std::stoll(number);  // Convert string to int64_t
 
-                // Manejar números ≤ 5 con salida "NA"
+                // Handle numbers ≤ 5 with output "NA"
                 if (std::abs(num) <= 5) {
                     httpResponse.body() << "<p>" << number << ": NA</p>\n";
                 } else {
-                    // Calcular sumas de Goldbach usando el valor absoluto
+                    // Calculate Goldbach sums using absolute value
                     std::vector<int64_t> numVec = {std::abs(num)};
                     std::vector<std::vector<int64_t>> goldbachResults = this->goldbachObj.calculateSums(numVec);
 
-                    // Mostrar la cantidad de sumas encontradas
-                    httpResponse.body() << "<p>" << number << ": " << goldbachResults.size() << " sumas";
+                    // Display the number of sums found
+                    httpResponse.body() << "<p>" << number << ": " << goldbachResults.size() << " sums";
                     
-                    // Para números negativos o si hay resultados, mostrarlos
+                    // For negative numbers or if there are results, display them
                     if (num < 0 && goldbachResults.size() > 0) {
                         httpResponse.body() << ": ";
                         for (const auto& sum : goldbachResults) {
                             bool first = true;
                             for (int64_t part : sum) {
                                 if (!first) httpResponse.body() << " + ";
-                                httpResponse.body() << part;  // Imprimir cada parte de la suma
+                                httpResponse.body() << part;  // Print each part of the sum
                                 first = false;
                             }
-                            // Separar sumas con comas a menos que sea la última
+                            // Separate sums with commas unless it's the last one
                             if (&sum != &goldbachResults.back()) httpResponse.body() << ", ";
                         }
                     }
@@ -148,19 +149,19 @@ bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpRespo
                 }
 
             } catch (const std::exception& e) {
-                // Manejar cualquier error de parseo
-                httpResponse.body() << "<p>Error: Entrada inválida detectada para '" << number << "'</p>\n";
+                // Handle any parsing error
+                httpResponse.body() << "<p>Error: Invalid input detected for '" << number << "'</p>\n";
                 return httpResponse.send();
             }
         }
 
-        // Enlace para intentar otro conjunto de números
+        // Link to try another set of numbers
         httpResponse.body() << "<a href=\"/gold\">Try another set of numbers</a>\n"
                             << "</body>\n"
                             << "</html>\n";
         return httpResponse.send();
     } else {
-        // Manejar solicitudes no válidas
+        // Handle invalid requests
         return serveGoldInvalidRequest(httpResponse);
     }
 }

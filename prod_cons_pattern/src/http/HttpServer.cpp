@@ -1,4 +1,4 @@
-/// @author Tatiana Paramo, Giuliana Oterga, Andres Murillo, Isabella Rodriguez
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
 
 #include <cassert>
 #include <stdexcept>
@@ -13,19 +13,18 @@
 #include "Socket.hpp"
 #include "HttpConnectionHandler.hpp"
 
-// TODO(you): Implement connection handlers argument
 const char* const usage =
   "Usage: webserv [port] [handlers]\n"
   "\n"
   "  port        Network port to listen incoming HTTP requests, default "
     DEFAULT_PORT "\n"
-  "  handlers     Number of connection handler theads\n";
+  "  handlers    Number of connection handler threads\n";
 
 HttpServer::HttpServer(){
 }
 
 HttpServer::~HttpServer() {
-  // eleminacion de los connections handlers
+  // Deleting the connection handlers
   for (int index = 0; index < connectionCount; ++index) {
     delete(this->connections[index]); 
   }
@@ -56,24 +55,20 @@ int HttpServer::run(int argc, char* argv[]) {
       this->startApps();
       stopApps = true;
 
-      // Crear instancias de la cadena de produccion 
-      // TODO resize del vector de HttpConnectionHandler
+      // Reserve memory for the connection handler vector before 
+      // instantiating them
       this->applications.reserve(this->connectionCount);
-      // TODO crear las instancias de HttpConnectionHandler (dentro de un for)
-      // TODO setear la consumingQueue de cada HttpConnectionHandler
+
       for (int index = 0 ;  index < this->connectionCount ; index++) {
+        // Creating instances of ConnectionHandler
+        // Set the consumingQueue of each connection handler
         this->connections.push_back(new HttpConnectionHandler
           (&this->applications, &this->consumingQueue));
         
-       // inicializa el thread? 
-       this->connections[index]->startThread();
+        // Initialize all threads
+        this->connections[index]->startThread();
       }
-
-      // TODO start todo los threads
-
-
       // Start waiting for connections
-      // TODO(you): Log the main thread id
       this->listenForConnections(this->port);
       const NetworkAddress& address = this->getNetworkAddress();
       Log::append(Log::INFO, "webserver", "Listening on " + address.getIP()
@@ -89,11 +84,10 @@ int HttpServer::run(int argc, char* argv[]) {
     }
   } catch (const std::runtime_error& error) {
     std::cerr << "error: " << error.what() << std::endl;
-    // TODO finalizar los HttpConnectionHandler enviando una condición de parada
-    // TODO la condición de parada en un Socket()
+   
   }
 
-  // finaliza con la condiicion de parada de los socket
+  // Finalize by stopping socket conditions
   this->finalServer();
   // If applications were started
   if (stopApps) {
@@ -121,8 +115,6 @@ void HttpServer::stopApps() {
 
 void HttpServer::stop() {
   // Stop listening for incoming client connection requests. When stopListing()
-  // method is called -maybe by a secondary thread-, the web server -running
-  // by the main thread- will stop executing the acceptAllConnections() method.
   this->stopListening();
 }
 
@@ -151,24 +143,21 @@ bool HttpServer::analyzeArguments(int argc, char* argv[]) {
 }
 
 void inline HttpServer::handleClientConnection(Socket& client) {
-  // TODO encolar los Sockets
-  // TODO mover todo el codigo de abajo a HttpConnectionHandler
-  // TODO(you): Move following loop to a consumer HttpConnectionHandler class
+  // enqueue sockets
   this->consumingQueue.enqueue(client);
 
 }
 
-// metodo para finalizar el servidor
+// Method to finalize the server
 void HttpServer::finalServer(){
-  // hasta la cantidad de sockets que envia httpserver
+  // Until the number of sockets sent by HttpServer
   for (int index = 0; index < this->connectionCount; ++index){
     this->consumingQueue.enqueue(Socket());
   }
 
   for (int index = 0; index < this->connectionCount; ++index) {
-    // wait de los threads de sockets
+    // Wait for socket threads to finish
     this->connections[index]->waitToFinish();  
   }
   std::cout << "All Threads close ..." << std::endl;
-
 }

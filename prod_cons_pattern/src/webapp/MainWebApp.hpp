@@ -1,4 +1,4 @@
-// Copyright 2024 Tatiana Paramo. Universidad de Costa Rica.
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
 
 #ifndef MAINWEBAPP_HPP
 #define MAINWEBAPP_HPP

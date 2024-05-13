@@ -1,5 +1,4 @@
-// Copyright 2021 Jeisson Hidalgo-Cespedes. Universidad de Costa Rica. CC BY 4.0
-
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
 #include <algorithm>
 #include <cassert>
 #include <iostream>
@@ -45,9 +44,10 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
 
 // TODO(you): Fix code redundancy in the following methods
 
-// Método que sirve la página de inicio con el formulario modificado
-bool FactWebApp::serveHomepage(HttpRequest& httpRequest, HttpResponse& httpResponse) {
-    (void)httpRequest;  // No usamos el objeto httpRequest directamente
+// Method that serves the homepage with modified form
+bool FactWebApp::serveHomepage(HttpRequest& httpRequest, 
+    HttpResponse& httpResponse) {
+    (void)httpRequest;  // We don't use the httpRequest object directly
 
     // Set HTTP response metadata (headers)
     httpResponse.setHeader("Server", "AttoServer v1.1");
@@ -92,36 +92,37 @@ std::string decodeURL(const std::string &url) {
     return result;
 }
 
-bool FactWebApp::serveFactorization(HttpRequest& httpRequest, HttpResponse& httpResponse) {
-    // Intenta encontrar la correspondencia con la expresión regular para extraer números
+bool FactWebApp::serveFactorization(HttpRequest& httpRequest, 
+    HttpResponse& httpResponse) {
+    // Try to find the match with the regular expression to extract numbers
     PrimeFactSolver prime; 
     std::smatch matches;
     std::regex inQuery("^/fact/fact(/|\\?numbers=)(.*)$");
     if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
-        // Extrae los números codificados de la URL
+        // Extract encoded numbers from the URL
         std::string encodedNumbers = matches[2];
-        // Decodifica los números
+        // Decode the numbers
         std::string decodedNumbers = decodeURL(encodedNumbers);
         std::vector<int64_t> numbers;
         std::istringstream iss(decodedNumbers);
         std::string number;
 
-        // Procesa cada número extraído de la URL
+        // Process each number extracted from the URL
         while (std::getline(iss, number, ',')) {
             try {
-                // Intenta convertir la cadena a un número de 64 bits y añadirlo al vector
+                // Try to convert the string to a 64-bit number and add it to the vector
                 numbers.push_back(std::stoll(number));
             } catch (std::exception& e) {
-                // Maneja la excepción para entradas inválidas y continúa con el próximo número
+                // Handle the exception for invalid inputs and continue with the next number
                 httpResponse.body() << "<div class=\"number\">" << number << ": Invalid input</div><br>";
                 continue;
             }
         }
 
-        // Realiza la factorización de todos los números y obtiene los resultados
+        // Perform factorization of all numbers and get the results
         std::vector<std::pair<int64_t, std::vector<std::pair<int64_t, int>>>> results = prime.factorize_vector(numbers);
 
-        // Configura los encabezados y el título de la página de respuesta
+        // Set up the headers and title of the response page
         std::string title = "Prime Factorization Results";
         httpResponse.setHeader("Server", "AttoServer v1.0");
         httpResponse.setHeader("Content-type", "text/html; charset=ascii");
@@ -131,14 +132,14 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest, HttpResponse& http
                             << "  <body>\n"
                             << "  <h1>" << title << "</h1>\n";
 
-        // Itera sobre cada resultado y forma el HTML para mostrarlo
+        // Iterate over each result and form the HTML to display it
         for (const auto& result : results) {
             httpResponse.body() << "<div class=\"number\">" << result.first << " = ";
-            // Verifica si el número es 1 o no tiene factores (es primo)
+            // Check if the number is 1 or has no factors (is prime)
             if (result.second.empty() || result.first <= 1) {
                 httpResponse.body() << "NA";
             } else {
-                // Formatea los factores primos y sus potencias, separados por espacios
+                // Format the prime factors and their powers, separated by spaces
                 bool first = true;
                 for (const auto& factor : result.second) {
                     if (!first) httpResponse.body() << " ";
@@ -150,14 +151,14 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest, HttpResponse& http
             httpResponse.body() << "</div><br>";
         }
 
-        // Agrega un enlace para probar otra factorización
+        // Add a link to try another factorization
         httpResponse.body() << "  <a href=\"/fact\">Try another set of numbers</a>\n"
                             << "  </body>\n"
                             << "</html>\n";
 
         return httpResponse.send();
     } else {
-        // Maneja solicitudes inválidas
+        // Handle invalid requests
         return serveInvalidRequest(httpResponse);
     }
 }
@@ -177,4 +178,3 @@ bool FactWebApp::serveInvalidRequest(HttpResponse& httpResponse) {
                       << "</html>\n";
   return httpResponse.send();
 }
-

@@ -1,6 +1,7 @@
-// Copyright [2024] <Copyright Andres Murillo, >
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
 /**
  * @file PrimeFactSolver.hpp
+ * @authors Tatiana Paramo, Andres Murillo, Giuliana Ortega, Isabella Rodriguez
  * @brief Header file for the PrimeFactSolver class used to factorize numbers into their prime factors.
  * 
  * This file contains the declaration of the PrimeFactSolver class, which includes methods to factorize

@@ -1,4 +1,4 @@
-/// @author Tatiana Paramo, Giuliana Oterga, Andres Murillo, Isabella Rodriguez
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
 
 #include "HttpConnectionHandler.hpp"
 #include "Log.hpp"

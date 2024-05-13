@@ -1,3 +1,4 @@
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
 #include "GoldBachSolver.hpp"
 #include <iostream>
 #include <cmath>
@@ -18,7 +19,8 @@ bool GoldBachSolver::isPrime(int64_t num) {
   return true;
 }
 
-std::vector<std::vector<int64_t>> GoldBachSolver::calculateSums(std::vector<int64_t> numbers) {
+std::vector<std::vector<int64_t>> GoldBachSolver::calculateSums
+  (std::vector<int64_t> numbers) {
   std::vector<std::vector<int64_t>> results;
   for (int64_t number : numbers) {
     std::vector<int64_t> tempVector;

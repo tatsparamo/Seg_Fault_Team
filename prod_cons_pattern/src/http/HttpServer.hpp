@@ -1,23 +1,29 @@
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
 // Copyright 2021 Jeisson Hidalgo-Cespedes. Universidad de Costa Rica. CC BY 4.0
-
+/**
+ * @file HttpServer.hpp
+ * @brief Defines the HttpServer class which implements a minimalist web server.
+ * @authors Tatiana Paramo, Giuliana Oterga, Andres Murillo, Isabella Rodriguez
+ * @date 05/2024
+ */
 #ifndef HTTPSERVER_H
 #define HTTPSERVER_H
 
 #include <vector>
-
 #include "TcpServer.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
 #include "HttpServer.hpp"
 #include "Socket.hpp"
-// Declaración hacia adelante
-class HttpConnectionHandler;
 #include "HttpConnectionHandler.hpp"
 #include "Queue.hpp"
 
+
+class HttpConnectionHandler;
+class HttpApp;
+
 #define DEFAULT_PORT "8080"
 
-class HttpApp;
 
 /**
 @brief Implements a minimalist web server.
@@ -73,15 +79,16 @@ class HttpServer : public TcpServer {
   /// If an application detects the request is for it, the application will
   /// call the httpResponse.send() and the chain stops. If no web app serves
   /// the request, the not found page will be served.
-  std::vector<HttpApp*> applications;
-  Queue<Socket> consumingQueue;
-  int connectionCount;
   
-  //TODO: crear una cola de Sockets
-
+  /// Vector used for client applications 
+  std::vector<HttpApp*> applications;
+  /// Queue used for storing incoming client connections
+  Queue<Socket> consumingQueue;
+  /// Number of connection handler threads
+  int connectionCount;
+  /// Queue for storing sockets
   Queue<Socket>* socketQueue;
-
-  //TODO: vector de HttpConnectionHandler
+  /// Vector of HttpConnectionHandler instances
   std::vector<HttpConnectionHandler*> connections;
 
   /// Analyze the command line arguments
@@ -108,8 +115,20 @@ class HttpServer : public TcpServer {
   /// Infinetelly listen for client connection requests and accept all of them.
   /// For each accepted connection request, the virtual onConnectionAccepted()
   /// will be called. Inherited classes must override that method
+   /**
+   * @brief Infinitely listen for client connection requests and accept all of them.
+   * For each accepted connection request, the acceptAllConnections()
+   * will be called. Inherited classes must override that method.
+   * @param port The port number to listen on.
+   */
   void listenForever(const char* port);
+
+  /**
+   * @brief Gets the instance of HttpServer.
+   * @return The instance of HttpServer.
+   */
   static HttpServer& getInstance();
+  /// Method to finalize the server
   void finalServer();
 
   private:

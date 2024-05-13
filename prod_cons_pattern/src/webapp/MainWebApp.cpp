@@ -1,3 +1,4 @@
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
 #include "MainWebApp.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
@@ -14,7 +15,8 @@ void MainWebApp::start() {
 void MainWebApp::stop() {
 }
 
-bool MainWebApp::handleHttpRequest(HttpRequest& httpRequest, HttpResponse& httpResponse) {
+bool MainWebApp::handleHttpRequest(HttpRequest& httpRequest, 
+  HttpResponse& httpResponse) {
   // Serve the homepage on a GET request to the root "/"
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/") {
     return this->serveHomepage(httpRequest, httpResponse);
@@ -24,7 +26,8 @@ bool MainWebApp::handleHttpRequest(HttpRequest& httpRequest, HttpResponse& httpR
   return false;
 }
 
-bool MainWebApp::serveHomepage(HttpRequest& httpRequest, HttpResponse& httpResponse) {
+bool MainWebApp::serveHomepage(HttpRequest& httpRequest, 
+  HttpResponse& httpResponse) {
   (void)httpRequest; // Avoid unused parameter warning
 
   httpResponse.setHeader("Server", "AttoServer v1.1");

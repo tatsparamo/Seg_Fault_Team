@@ -1,4 +1,4 @@
-// Copyright 2021 Jeisson Hidalgo-Cespedes. Universidad de Costa Rica. CC BY 4.0
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
 
 #ifndef GOLDWEBAPP_HPP
 #define GOLDWEBAPP_HPP
@@ -42,6 +42,11 @@ class GoldWebApp : public HttpApp {
   /// @return true if the Goldorization was handled, false if it must be
   /// handled by another application
   bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  /// @brief * This method sets up an HTTP response with an error message for 
+  /// invalid requests related to the Goldbach conjecture. It provides a link to 
+  /// go back to the home page.
+  /// @param httpResponse The HTTP response object.
+  /// @return true if the response is sent successfully, false otherwise.
   bool serveGoldInvalidRequest(HttpResponse& httpResponse);
   GoldBachSolver goldbachObj;
 };

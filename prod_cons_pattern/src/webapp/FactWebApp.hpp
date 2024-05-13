@@ -1,5 +1,4 @@
-// Copyright 2021 Jeisson Hidalgo-Cespedes. Universidad de Costa Rica. CC BY 4.0
-
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
 #ifndef FACTWEBAPP_HPP
 #define FACTWEBAPP_HPP
 
@@ -7,7 +6,7 @@
 #include "PrimeFactSolver.hpp"
 
 /**
-@brief A web application that calculates prime factors
+* @brief A web application that calculates prime factors
 */
 class FactWebApp : public HttpApp {
   /// Objects of this class cannot be copied
@@ -37,12 +36,38 @@ class FactWebApp : public HttpApp {
   /// Handle a HTTP request that starts with "/fact"
   /// @return true if the factorization was handled, false if it must be
   /// handled by another application
-  bool serveFactorization(HttpRequest& httpRequest, HttpResponse& httpResponse);
-  bool serveInvalidRequest(HttpResponse& httpResponse);
-  bool serveInvalidNumber(HttpResponse& httpResponse, const std::string& number);
+  /**
+ * @brief Serves the factorization request.
+ * 
+ * This method handles the HTTP request for factorization of numbers. It extracts the numbers from the request,
+ * performs the factorization, and generates an HTML response displaying the prime factorization results.
+ * 
+ * @param httpRequest The HTTP request object containing the request details.
+ * @param httpResponse The HTTP response object to which the factorization results will be sent.
+ * @return true if the factorization request was successfully handled, false otherwise.
+ */
+bool serveFactorization(HttpRequest& httpRequest, HttpResponse& httpResponse);
 
-  bool serveGoldbach(HttpRequest& httpRequest, HttpResponse& httpResponse);
-  bool serveGoldInvalidRequest(HttpResponse& httpResponse);
+/**
+ * @brief Serves an invalid request.
+ * 
+ * This method generates an HTML response for invalid HTTP requests.
+ * 
+ * @param httpResponse The HTTP response object to which the invalid request response will be sent.
+ * @return true if the invalid request response was successfully sent, false otherwise.
+ */
+bool serveInvalidRequest(HttpResponse& httpResponse);
+
+/**
+ * @brief Serves an invalid number.
+ * 
+ * This method generates an HTML response for invalid numbers encountered during factorization.
+ * 
+ * @param httpResponse The HTTP response object to which the invalid number response will be sent.
+ * @param number The invalid number encountered during factorization.
+ * @return true if the invalid number response was successfully sent, false otherwise.
+ */
+bool serveInvalidNumber(HttpResponse& httpResponse, const std::string& number);
 
 };
 

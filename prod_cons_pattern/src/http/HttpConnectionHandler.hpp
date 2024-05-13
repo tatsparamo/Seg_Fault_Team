@@ -1,6 +1,7 @@
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
 /**
  * @file HttpConnectionHandler.hpp
- * @author Tatiana Paramo, Giuliana Oterga, Andres Murillo, Isabella Rodriguez
+ * @authors Tatiana Paramo, Giuliana Oterga, Andres Murillo, Isabella Rodriguez
  * @brief Declaration of HttpConnectionHandler class.
  */
 

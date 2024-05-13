@@ -46,3 +46,60 @@ Esto mostrara en terminal lo siguiente
 Info    webserver    Listening on 0.0.0.0 port 8080
 ```
 Esto significa que esta habilitado ese puerto en la web, y se podra ir a un navegador y poner el siguiente link:
+```
+http://localhost:8080
+
+```
+### Visualizacion de la Web
+En este apartado se va a mostrar como se van viendo las ventanas en la web. 
+#### Home Page
+En esta pagina se muestran las dos apps, golbach y factPrime, son botones de acuerdo a cual se toque se realiza una u otra.
+
+![Home Image](design/Website/home.png)
+
+#### GoldBach Page
+En esta pagina se muestra un espacio en el cual se puede escribir de uno o mas numeros que son los que van a ser procesados. Una vez procesados se le da al boton de ```Calculate Goldbach Sums``` y esto hara que se calculen las sumas. 
+
+![Home Image](design/Website/gold.png)
+
+#### GoldBach Results Page
+Una vez procesados los numeros se muestran de la forma que se observa en la imagen, es posible volver a realizar otra prueba si se presiona ```Try another set of numbers```.
+
+![Home Image](design/Website/goldResults.png)
+
+#### Fact Prime Page
+La pagina de Fact Prime es similar, se deben digitar los numeros que se quieren procesar en el espacio que se muestra y despues presionar ```Factorize``` y esto hara que se calculen las factorizaciones.
+
+![Home Image](design/Website/primeFact.png)
+
+#### Fact Prime Results Page
+En esta pagina se muestran los resultados de las factorizaciones, tambien es posible volver a realizar otra prueba presionando ```Try another set of numbers```.
+
+![Home Image](design/Website/primeFactResults.png)
+
+### Control de valores invalidos
+En caso de que se introduzcan valores invalidos se mostrara lo siguiente:
+
+#### Aspectos generales
+Cabe a mencionar que tambien es posble poner los numeros para procesar directamente en el url de la pagina, y actualizando la pagina se mostraran los resultdos. En caso de que la entrada no se lea correctamente o exista algun error, se despletara una ventana que dice **INVALID REQUEST**. 
+
+#### Finalizacion del programa
+Cuando se desee finalizar el programa, se puede detener haciendo que los puertos dejen de ser escuchados, esto se hace dirigiendose a la terminal donde se este ejecutando y presionando ***Ctrl+c***, esto notificara al servidor y liberara los recursos y se detendra. Tambien es posible detener el programa con el comando ***kill***
+
+```
+bin/prod_cons_pattern
+Info    webserver    Listening on 0.0.0.0 port 8080
+^CCtrl+C held down. Coming out...(2)
+error: could not accept client connection
+All Threads close ...
+```
+
+## **Créditos**
+* **Autor:** ANDRES MURILLO MURILLO 
+* **Carnet:** C15424
+* **Autor:** GIULIANA ORTEGA SABORIO
+* **Carnet:** C15689
+* **Autor:** ISABELLA RODRIGUEZ SANCHEZ
+* **Carnet:** C26701
+* **Autor:** TATIANA PARAMO LOPEZ
+* **Carnet:** C25795

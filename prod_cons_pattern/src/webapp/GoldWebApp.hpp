@@ -50,7 +50,9 @@ class GoldWebApp : public HttpApp {
   bool serveGoldInvalidRequest(HttpResponse& httpResponse);
   std::string goldExtractNumbers(HttpRequest& httpRequest, 
     HttpResponse& httpResponse);
-  bool goldProcessNumbers(std::string decodedNumbers );
+  std::vector<std::vector<int64_t>> calculateGoldbach(std::vector<int64_t> numbers);
+  void printGoldbach(std::vector<std::vector<int64_t>> 
+    goldbachResults, std::vector<int64_t> numbers, HttpResponse& httpResponse);
   GoldBachSolver goldbachObj;
 };
 

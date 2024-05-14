@@ -93,7 +93,7 @@ std::string goldDecodeURL(const std::string &url) {
 std::string GoldWebApp::goldExtractNumbers(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {
     std::smatch matches;
-    std::string decodedNumbers;
+    std::string decodedNumbers = "";
     std::regex inQuery("^/gold/gold\\?numbers=(.*)$"); // Regex to extract numbers after "numbers="
     if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
         // Decode the URL-encoded numbers string
@@ -101,18 +101,21 @@ std::string GoldWebApp::goldExtractNumbers(HttpRequest& httpRequest,
         decodedNumbers = goldDecodeURL(encodedNumbers);
     } else {
         // Handle invalid requests
-        return serveGoldInvalidRequest(httpResponse);
+        serveGoldInvalidRequest(httpResponse);
     }
     return decodedNumbers;
 }
 
+std::vector<std::vector<int64_t>> GoldWebApp::calculateGoldbach(std::vector<int64_t> numbers) {
+    std::vector<std::vector<int64_t>> goldbachResults;
+    goldbachResults = this->goldbachObj.calculateSums(numbers);
+    return goldbachResults;
+}
 
-bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest, 
-    HttpResponse& httpResponse) {
-    
-    std::string decodedNumbers = goldExtractNumbers(httpRequest, httpResponse);
-    std::istringstream iss(decodedNumbers);
+void GoldWebApp::printGoldbach(std::vector<std::vector<int64_t>> goldbachResults
+    , std::vector<int64_t> numbers, HttpResponse& httpResponse) {
     int64_t number;
+    int64_t first = 1;
 
     // Set up HTTP response header
     std::string title = "Goldbach Conjecture Results";
@@ -124,50 +127,111 @@ bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest,
                         << "<body>\n"
                         << "<h1>" << title << "</h1>\n";
 
-    // Process each number provided in the query
-    while (std::getline(iss, number, ',')) {
-        try {
-            int64_t num = std::stoll(number);  // Convert string to int64_t
-
-            // Handle numbers ≤ 5 with output "NA"
-            if (std::abs(num) <= 5) {
-                httpResponse.body() << "<p>" << number << ": NA</p>\n";
-            } else {
-                // Calculate Goldbach sums using absolute value
-                std::vector<int64_t> numVec = {std::abs(num)};
-                std::vector<std::vector<int64_t>> goldbachResults = this->goldbachObj.calculateSums(numVec);
-
-                // Display the number of sums found
-                httpResponse.body() << "<p>" << number << ": " << goldbachResults.size() << " sums";
-                
-                // For negative numbers or if there are results, display them
-                if (num < 0 && goldbachResults.size() > 0) {
+    for (size_t i = 0; i < goldbachResults.size(); i++) {
+        number = numbers[i];
+        // Handle numbers ≤ 5 with output "NA"
+        if (std::abs(number) <= 5) {
+            httpResponse.body() << "<p>" << number << ": NA</p>\n";
+        } else {
+            // For negative numbers or if there are results, display them
+            if (number < 0 && goldbachResults[i].size() > 0) {
+                // even numbers
+                if(number % 2 == 0) {
+                    // Display the number of sums found
+                    httpResponse.body() << "<p>" << number << ": " << goldbachResults[i].size()/2 << " sums";
                     httpResponse.body() << ": ";
-                    for (const auto& sum : goldbachResults) {
-                        bool first = true;
-                        for (int64_t part : sum) {
-                            if (!first) httpResponse.body() << " + ";
-                            httpResponse.body() << part;  // Print each part of the sum
+                    for (size_t j = 0; j < goldbachResults[i].size(); j++) {
+                        if(first) {
+                            httpResponse.body() << goldbachResults[i][j];  // Print each part of the sum
                             first = false;
+                        } else {
+                            if (j % 2 != 0) {
+                                httpResponse.body() << " + ";
+                                httpResponse.body() << goldbachResults[i][j];
+                            } else {
+                                // Separate sums with commas unless it's the last one
+                                if (j != goldbachResults[i].size()-1) {
+                                    httpResponse.body() << ", ";
+                                    httpResponse.body() << goldbachResults[i][j];
+                                } else {
+                                    httpResponse.body() << goldbachResults[i][j];
+                                }
+                            }
                         }
-                        // Separate sums with commas unless it's the last one
-                        if (&sum != &goldbachResults.back()) httpResponse.body() << ", ";
+                        
+                    }
+                } else {
+                    // Display the number of sums found
+                    httpResponse.body() << "<p>" << number << ": " << goldbachResults[i].size()/3 << " sums";
+                    httpResponse.body() << ": ";
+                    // odd numbers
+                    for (size_t j = 0; j < goldbachResults[i].size(); j++) {
+                        if(first) {
+                            httpResponse.body() << goldbachResults[i][j];  // Print each part of the sum
+                            first = false;
+                        } else {
+                            if (j % 3 != 0) {
+                                httpResponse.body() << " + ";
+                                httpResponse.body() << goldbachResults[i][j];
+                            } else {
+                                // Separate sums with commas unless it's the last one
+                                if (j != goldbachResults[i].size()-1) {
+                                    httpResponse.body() << ", ";
+                                    httpResponse.body() << goldbachResults[i][j];
+                                } else {
+                                    httpResponse.body() << goldbachResults[i][j];
+                                }
+                            }
+                        }
+                        
                     }
                 }
-                httpResponse.body() << "</p>\n";
+                
+            } else {
+                if (number % 2 == 0) {
+                    httpResponse.body() << "<p>" << number << ": " << goldbachResults[i].size()/2 << " sums";
+                } else {
+                    httpResponse.body() << "<p>" << number << ": " << goldbachResults[i].size()/3 << " sums";
+                }
             }
-
-        } catch (const std::exception& e) {
-            // Handle any parsing error
-            httpResponse.body() << "<p>Error: Invalid input detected for '" << number << "'</p>\n";
-            return httpResponse.send();
+            first = true;
+            httpResponse.body() << "</p>\n";
         }
     }
 
-    // Link to try another set of numbers
+    // link back to goldbach main page
     httpResponse.body() << "<a href=\"/gold\">Try another set of numbers</a>\n"
                         << "</body>\n"
                         << "</html>\n";
+}
+
+
+bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest, 
+    HttpResponse& httpResponse) {
+
+    std::vector<int64_t> numbers;
+    std::vector<int64_t> numbersAbs;
+    std::string numStr;
+    std::string decodedNumbers = goldExtractNumbers(httpRequest, httpResponse);
+    std::istringstream iss(decodedNumbers);
+    
+    // Process each number provided in the query
+    while (std::getline(iss, numStr, ',')) {
+        int64_t numInt = std::stoll(numStr);  // Convert string to int64_t
+        numbers.push_back(numInt);
+        numbersAbs.push_back(std::abs(numInt));
+    }
+
+    std::vector<std::vector<int64_t>> goldbachResults = calculateGoldbach(numbersAbs);
+    printGoldbach(goldbachResults, numbers, httpResponse);
+    // catch (const std::exception& e) {
+    // // Handle any parsing error
+    // httpResponse.body() << "<p>Error: Invalid input detected for '" << number << "'</p>\n";
+    // return httpResponse.send();
+    // 
+
+    // Link to try another set of numbers
+    
     return httpResponse.send();
 }
 

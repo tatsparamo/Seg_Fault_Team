@@ -23,8 +23,6 @@ void signal_handler(int signal) {
 
 /// Start the web server
 int main(int argc, char* argv[]) {
-  // Create the web server
-  // TODO(you): server must be singleton
 
   signal(SIGINT, signal_handler);
   signal(SIGTERM, signal_handler);

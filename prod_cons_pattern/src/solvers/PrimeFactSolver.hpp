@@ -12,7 +12,6 @@
 #include <utility>
 #include <cstdint>
 
-
 #ifndef PRIMEFACTSOLVER_H
 #define PRIMEFACTSOLVER_H
 

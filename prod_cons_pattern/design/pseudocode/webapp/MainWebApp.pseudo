@@ -1,0 +1,50 @@
+procedure MainWebApp() do
+end
+
+procedure ~MainWebApp() do
+end
+
+procedure start() do
+end
+
+procedure stop() do
+end
+
+procedure handleHttpRequest(httpRequest: HttpRequest, httpResponse: 
+  HttpResponse) returns bool do
+
+  // Servir la página de inicio en una solicitud GET a la raíz "/"
+  if httpRequest.getMethod() = "GET" y httpRequest.getURI() = "/" then
+    return this.serveHomepage(httpRequest, httpResponse)
+
+  // Solicitud no reconocida
+  return FALSE
+end
+
+procedure serveHomepage(httpRequest: HttpRequest, httpResponse: HttpResponse) 
+  returns bool do
+    
+  (void)httpRequest  // Evitar advertencia de parámetro no utilizado
+
+  httpResponse.setHeader("Server", "AttoServer v1.1")
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+
+  // Construir el cuerpo de la respuesta
+  httpResponse.body() << "<!DOCTYPE html>\n"
+    << "<html lang=\"en\">\n"
+    << "  <meta charset=\"ascii\"/>\n"
+    << "  <title>Home</title>\n"
+    << "  <style>body {font-family: monospace}</style>\n"
+    << "  <h1>Welcome to the Segmentation Fault Project</h1>\n"
+    << "  <div>\n"
+    << "    <a href=\"/fact\" style=\"text-decoration: none;\">\n"
+    << "      <button type=\"button\">Prime Factorization</button>\n"
+    << "    </a>\n"
+    << "    <a href=\"/gold\" style=\"text-decoration: none;\">\n"
+    << "      <button type=\"button\">Goldbach Sums</button>\n"
+    << "    </a>\n"
+    << "  </div>\n"
+    << "</html>\n"
+
+  return httpResponse.send()
+end

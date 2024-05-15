@@ -1,4 +1,5 @@
-// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
 
 #include <algorithm>
 #include <cassert>
@@ -6,10 +7,9 @@
 #include <regex>
 #include <stdexcept>
 #include <string>
-#include <numeric> 
+#include <numeric>
+#include <vector>  // Added include for vector
 #include "GoldWebApp.hpp"
-
-
 
 GoldWebApp::GoldWebApp() {}
 
@@ -24,7 +24,7 @@ void GoldWebApp::stop() {
 }
 
 bool GoldWebApp::handleHttpRequest(HttpRequest& httpRequest,
-    HttpResponse& httpResponse) {
+                                   HttpResponse& httpResponse) {
   // If the home page was asked
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/gold") {
     return this->serveHomepage(httpRequest, httpResponse);
@@ -41,41 +41,61 @@ bool GoldWebApp::handleHttpRequest(HttpRequest& httpRequest,
 
 // TODO(you): Fix code redundancy in the following methods
 
-bool GoldWebApp::serveHomepage(HttpRequest& httpRequest
-  , HttpResponse& httpResponse) {
-  (void)httpRequest;
+bool GoldWebApp::serveHomepage(HttpRequest& httpRequest,
+                               HttpResponse& httpResponse) {
+  (void)httpRequest;  // Evitar advertencia de parámetro no utilizado
 
-  // Set HTTP response metadata (headers)
   httpResponse.setHeader("Server", "AttoServer v1.1");
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
 
-  // Build the body of the response
-  // TODO: input type = text
   std::string title = "Goldbach Sums";
-    httpResponse.body() << "<!DOCTYPE html>\n"
-        << "<html lang=\"en\">\n"
-        << "  <meta charset=\"ascii\"/>\n"
-        << "  <title>" << title << "</title>\n"
-        << "  <style>body {font-family: monospace}</style>\n"
-        << "  <h1>" << title << "</h1>\n"
-        << "  <form method=\"get\" action=\"/gold/gold\">\n"
-        << "    <label for=\"numbers\">Numbers (comma separated):</label>\n"
-        << "    <input type=\"text\" name=\"numbers\" required/>\n"  
-        << "    <button type=\"submit\">Calculate Goldbach Sums</button>\n"
-        << "  </form>\n"
-        << "</html>\n";
+  httpResponse.body() << "<!DOCTYPE html>\n"
+                      << "<html lang=\"en\">\n"
+                      << "  <meta charset=\"ascii\"/>\n"
+                      << "  <title>" << title << "</title>\n"
+                      << "  <style>\n"
+                      << "    body { \n"
+                      << "      font-family: monospace;\n"
+                      << "      background-color: #121212;\n"
+                      << "      color: #FFFFFF;\n"
+                      << "    }\n"
+                      << "    label, input, button { \n"
+                      << "      font-family: monospace;\n"
+                      << "    }\n"
+                      << "    button { \n"
+                      << "      background-color: #333333;\n"
+                      << "      color: #FFFFFF;\n"
+                      << "      border: none;\n"
+                      << "      padding: 10px 20px;\n"
+                      << "      margin: 5px;\n"
+                      << "      cursor: pointer;\n"
+                      << "    }\n"
+                      << "    button:hover { \n"
+                      << "      background-color: #444444;\n"
+                      << "    }\n"
+                      << "  </style>\n"
+                      << "  <h1>" << title << "</h1>\n"
+                      << "  <form method=\"get\" action=\"/gold/gold\">\n"
+                      << "    <label for=\"numbers\">Numbers (comma separated):"
+                      << "</label>\n"
+                      << "    <input type=\"text\" name=\"numbers\" required/>\n"
+                      << "    <button type=\"submit\">Calculate Goldbach Sums</button>\n"
+                      << "  </form>\n"
+                      << "  <a href=\"/\" style=\"text-decoration: none;\">\n"
+                      << "    <button type=\"button\">Back</button>\n"
+                      << "  </a>\n"
+                      << "</html>\n";
 
-  // Send the response to the client (user agent)
   return httpResponse.send();
 }
 
-std::string goldDecodeURL(const std::string &url) {
+std::string goldDecodeURL(const std::string& url) {
   std::string result;
   char ch;
-  std::string::size_type i; // Change type of i to std::string::size_type
-  unsigned int ii; // Change type of ii to unsigned int
+  std::string::size_type i;
+  unsigned int ii;
   for (i = 0; i < url.length(); i++) {
-    if (int(url[i]) == 37) {
+    if (static_cast<int>(url[i]) == 37) {
       sscanf(url.substr(i + 1, 2).c_str(), "%x", &ii);
       ch = static_cast<char>(ii);
       result += ch;
@@ -89,10 +109,12 @@ std::string goldDecodeURL(const std::string &url) {
   return result;
 }
 
-std::string GoldWebApp::goldExtractNumbers(HttpRequest& httpRequest, HttpResponse& httpResponse) {
+std::string GoldWebApp::goldExtractNumbers(HttpRequest& httpRequest,
+                                           HttpResponse& httpResponse) {
   std::smatch matches;
   std::string decodedNumbers = "";
-  std::regex inQuery("^/gold/gold\\?numbers=(.*)$"); // Regex to extract numbers after "numbers="
+  std::regex inQuery(
+      "^/gold/gold\\?numbers=(.*)$");  // Regex
   if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
     // Decode the URL-encoded numbers string
     std::string encodedNumbers = matches[1];
@@ -104,13 +126,15 @@ std::string GoldWebApp::goldExtractNumbers(HttpRequest& httpRequest, HttpRespons
   return decodedNumbers;
 }
 
-std::vector<std::vector<int64_t>> GoldWebApp::calculateGoldbach(std::vector<int64_t> numbers) {
+std::vector<std::vector<int64_t>> GoldWebApp::calculateGoldbach(
+    std::vector<int64_t> numbers) {
   std::vector<std::vector<int64_t>> goldbachResults;
   goldbachResults = this->goldbachObj.calculateSums(numbers);
   return goldbachResults;
 }
 
-void GoldWebApp::printGoldbach(std::vector<std::vector<int64_t>> goldbachResults, std::vector<int64_t> numbers, HttpResponse& httpResponse) {
+void GoldWebApp::printGoldbach(std::vector<std::vector<int64_t>>
+  goldbachResults, std::vector<int64_t> numbers, HttpResponse& httpResponse) {
   int64_t number;
 
   // Set up HTTP response header
@@ -119,7 +143,25 @@ void GoldWebApp::printGoldbach(std::vector<std::vector<int64_t>> goldbachResults
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
   httpResponse.body() << "<!DOCTYPE html>\n"
                       << "<html lang=\"en\">\n"
-                      << "<head><meta charset=\"ascii\"/><title>" << title << "</title></head>\n"
+                      << "<head><meta charset=\"ascii\"/><title>" << title
+                      << "</title></head>\n"
+                      << "<style>\n"
+                      << "  body { \n"
+                      << "    font-family: monospace;\n"
+                      << "    background-color: #121212;\n"
+                      << "    color: #FFFFFF;\n"
+                      << "  }\n"
+                      << "  .number { \n"
+                      << "    color: #FFFFFF;\n"
+                      << "  }\n"
+                      << "  a { \n"
+                      << "    color: #BB86FC;\n"
+                      << "    text-decoration: none;\n"
+                      << "  }\n"
+                      << "  a:hover { \n"
+                      << "    text-decoration: underline;\n"
+                      << "  }\n"
+                      << "</style>\n"
                       << "<body>\n"
                       << "<h1>" << title << "</h1>\n";
 
@@ -127,17 +169,20 @@ void GoldWebApp::printGoldbach(std::vector<std::vector<int64_t>> goldbachResults
     number = numbers[i];
     // Handle numbers ≤ 5 with output "NA"
     if (std::abs(number) <= 5) {
-      httpResponse.body() << "<p>" << number << ": NA</p>\n";
+      httpResponse.body() << "<p class=\"number\">" << number << ": NA</p>\n";
     } else {
-      size_t count = number % 2 == 0 ? goldbachResults[i].size() / 2 : goldbachResults[i].size() / 3;
-      httpResponse.body() << "<p>" << number << ": " << count << " sums";
+      size_t count = number % 2 == 0 ? goldbachResults[i].size() / 2
+                                     : goldbachResults[i].size() / 3;
+      httpResponse.body() << "<p class=\"number\">" << number << ": " << count
+                          << " sums";
 
       if (number < 0 && !goldbachResults[i].empty()) {
         // Only print sums for negative numbers
         httpResponse.body() << ": ";
         for (size_t j = 0; j < goldbachResults[i].size(); ++j) {
           httpResponse.body() << goldbachResults[i][j];
-          if ((number % 2 == 0 && j % 2 == 1) || (number % 2 != 0 && j % 3 == 2)) {
+          if ((number % 2 == 0 && j % 2 == 1) ||
+              (number % 2 != 0 && j % 3 == 2)) {
             if (j + 1 < goldbachResults[i].size()) {
               httpResponse.body() << ", ";
             }
@@ -156,22 +201,22 @@ void GoldWebApp::printGoldbach(std::vector<std::vector<int64_t>> goldbachResults
                       << "</html>\n";
 }
 
-bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest, 
-  HttpResponse& httpResponse) {
-
+bool GoldWebApp::serveGoldbach(HttpRequest& httpRequest,
+                               HttpResponse& httpResponse) {
   std::vector<int64_t> numbers;
   std::vector<int64_t> numbersAbs;
   std::string numStr;
   std::string decodedNumbers = goldExtractNumbers(httpRequest, httpResponse);
   std::istringstream iss(decodedNumbers);
-  
+
   while (std::getline(iss, numStr, ',')) {
-      int64_t numInt = std::stoll(numStr);
-      numbers.push_back(numInt);
-      numbersAbs.push_back(std::abs(numInt));
+    int64_t numInt = std::stoll(numStr);
+    numbers.push_back(numInt);
+    numbersAbs.push_back(std::abs(numInt));
   }
 
-  std::vector<std::vector<int64_t>> goldbachResults = calculateGoldbach(numbersAbs);
+  std::vector<std::vector<int64_t>> goldbachResults =
+      calculateGoldbach(numbersAbs);
   printGoldbach(goldbachResults, numbers, httpResponse);
 
   return httpResponse.send();
@@ -185,9 +230,18 @@ bool GoldWebApp::serveGoldInvalidRequest(HttpResponse& httpResponse) {
                       << "<html lang=\"en\">\n"
                       << "  <meta charset=\"ascii\"/>\n"
                       << "  <title>" << title << "</title>\n"
-                      << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
+                      << "  <style>\n"
+                      << "    body { \n"
+                      << "      font-family: monospace;\n"
+                      << "      background-color: #121212;\n"
+                      << "      color: #FFFFFF;\n"
+                      << "    }\n"
+                      << "    .err { \n"
+                      << "      color: red;\n"
+                      << "    }\n"
+                      << "  </style>\n"
                       << "  <h1 class=\"err\">" << title << "</h1>\n"
-                      << "  <p>Invalid request </p>\n"
+                      << "  <p>Invalid request</p>\n"
                       << "  <hr><p><a href=\"/\">Back</a></p>\n"
                       << "</html>\n";
   return httpResponse.send();

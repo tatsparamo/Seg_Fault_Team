@@ -1,4 +1,6 @@
-// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
+
 #include <algorithm>
 #include <cassert>
 #include <iostream>
@@ -6,26 +8,27 @@
 #include <stdexcept>
 #include <string>
 #include <numeric>
+#include <utility>
+
 #include "FactWebApp.hpp"
 #include "GoldWebApp.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
 
-FactWebApp::FactWebApp() {
-}
+FactWebApp::FactWebApp() {}
 
-FactWebApp::~FactWebApp() {
-}
+FactWebApp::~FactWebApp() {}
 
 void FactWebApp::start() {
-  // TODO: Start producers, consumers, assemblers...
+  // TODO(Andres): Start producers, consumers, assemblers...
 }
 
 void FactWebApp::stop() {
-  // TODO: Stop producers, consumers, assemblers...
+  // TODO(Andres): Stop producers, consumers, assemblers...
 }
 
-bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest, HttpResponse& httpResponse) {
+bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
+                                   HttpResponse& httpResponse) {
   // If the home page was requested
   if (httpRequest.getMethod() == "GET" && httpRequest.getURI() == "/fact") {
     return this->serveHomepage(httpRequest, httpResponse);
@@ -41,29 +44,51 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest, HttpResponse& httpR
 }
 
 // Method that serves the homepage
-bool FactWebApp::serveHomepage(HttpRequest& httpRequest, HttpResponse& httpResponse) {
-  (void)httpRequest;  // We don't use the httpRequest object directly
+bool FactWebApp::serveHomepage(HttpRequest& httpRequest,
+                               HttpResponse& httpResponse) {
+  (void)httpRequest;  // Evitar advertencia de parámetro no utilizado
 
-  // Set HTTP response metadata (headers)
   httpResponse.setHeader("Server", "AttoServer v1.1");
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
 
-  // Build the body of the response
   std::string title = "Prime factorization";
   httpResponse.body() << "<!DOCTYPE html>\n"
                       << "<html lang=\"en\">\n"
                       << "  <meta charset=\"ascii\"/>\n"
                       << "  <title>" << title << "</title>\n"
-                      << "  <style>body {font-family: monospace}</style>\n"
+                      << "  <style>\n"
+                      << "    body { \n"
+                      << "      font-family: monospace;\n"
+                      << "      background-color: #121212;\n"
+                      << "      color: #FFFFFF;\n"
+                      << "    }\n"
+                      << "    label, input, button { \n"
+                      << "      font-family: monospace;\n"
+                      << "    }\n"
+                      << "    button { \n"
+                      << "      background-color: #333333;\n"
+                      << "      color: #FFFFFF;\n"
+                      << "      border: none;\n"
+                      << "      padding: 10px 20px;\n"
+                      << "      margin: 5px;\n"
+                      << "      cursor: pointer;\n"
+                      << "    }\n"
+                      << "    button:hover { \n"
+                      << "      background-color: #444444;\n"
+                      << "    }\n"
+                      << "  </style>\n"
                       << "  <h1>" << title << "</h1>\n"
                       << "  <form method=\"get\" action=\"/fact/fact\">\n"
-                      << "    <label for=\"numbers\">Numbers (comma separated)</label>\n"
-                      << "    <input type=\"text\" name=\"numbers\" required/>\n"
-                      << "    <button type=\"submit\">Factorize</button>\n"
+                      << "   <label for=\"numbers\">Numbers (comma separated):"
+                      << "</label>\n"
+                      << "   <input type=\"text\" name=\"numbers\" required/>\n"
+                      << "   <button type=\"submit\">Factorize</button>\n"
                       << "  </form>\n"
+                      << "  <a href=\"/\" style=\"text-decoration: none;\">\n"
+                      << "    <button type=\"button\">Back</button>\n"
+                      << "  </a>\n"
                       << "</html>\n";
 
-  // Send the response to the client (user agent)
   return httpResponse.send();
 }
 
@@ -71,10 +96,10 @@ bool FactWebApp::serveHomepage(HttpRequest& httpRequest, HttpResponse& httpRespo
 std::string FactWebApp::decodeURL(const std::string& url) {
   std::string result;
   char ch;
-  std::string::size_type i; 
+  std::string::size_type i;
   unsigned int ii;
   for (i = 0; i < url.length(); i++) {
-    if (int(url[i]) == 37) {
+    if (static_cast<int>(url[i]) == 37) {  // Using static_cast<int> casting
       sscanf(url.substr(i + 1, 2).c_str(), "%x", &ii);
       ch = static_cast<char>(ii);
       result += ch;
@@ -89,10 +114,13 @@ std::string FactWebApp::decodeURL(const std::string& url) {
 }
 
 // Extract numbers from the request
-std::vector<std::string> FactWebApp::extractNumbers(HttpRequest& httpRequest, HttpResponse& httpResponse) {
+std::vector<std::string> FactWebApp::extractNumbers(HttpRequest& httpRequest,
+                                                HttpResponse& httpResponse) {
   std::smatch matches;
   std::vector<std::string> decodedNumbers;
-  std::regex inQuery("^/fact/fact(/|\\?numbers=)(.*)$"); // Regex to extract numbers after "numbers="
+  std::regex inQuery("^/fact/fact(/|\\?numbers=)(.*)$");  // Regex to extract
+                                                          // numbers after
+                                                          // "numbers="
   if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
     // Decode the URL-encoded numbers string
     std::string encodedNumbers = matches[2];
@@ -110,7 +138,8 @@ std::vector<std::string> FactWebApp::extractNumbers(HttpRequest& httpRequest, Ht
 }
 
 // Process the numbers and handle errors
-std::pair<std::vector<int64_t>, std::vector<std::string>> FactWebApp::processNumbers(const std::vector<std::string>& numbers) {
+std::pair<std::vector<int64_t>, std::vector<std::string>>
+  FactWebApp::processNumbers(const std::vector<std::string>& numbers) {
   std::vector<int64_t> validNumbers;
   std::vector<std::string> errorMessages;
   for (const auto& number : numbers) {
@@ -129,7 +158,9 @@ std::pair<std::vector<int64_t>, std::vector<std::string>> FactWebApp::processNum
 }
 
 // Generate HTML for factorization results
-std::string FactWebApp::generateFactorizationHTML(const std::vector<std::pair<int64_t, std::vector<std::pair<int64_t, int>>>>& factResults) {
+std::string FactWebApp::generateFactorizationHTML(
+    const std::vector<std::pair<int64_t,
+      std::vector<std::pair<int64_t, int>>>>& factResults) {
   std::string result;
   for (const auto& res : factResults) {
     result += "<div class=\"number\">" + std::to_string(res.first) + " = ";
@@ -140,7 +171,9 @@ std::string FactWebApp::generateFactorizationHTML(const std::vector<std::pair<in
       for (const auto& factor : res.second) {
         if (!first) result += " ";
         result += std::to_string(factor.first);
-        if (factor.second > 1) result += "<sup>" + std::to_string(factor.second) + "</sup>";
+        if (factor.second > 1) {
+          result += "<sup>" + std::to_string(factor.second) + "</sup>";
+        }
         first = false;
       }
     }
@@ -150,7 +183,8 @@ std::string FactWebApp::generateFactorizationHTML(const std::vector<std::pair<in
 }
 
 // Serve the factorization results
-bool FactWebApp::serveFactorization(HttpRequest& httpRequest, HttpResponse& httpResponse) {
+bool FactWebApp::serveFactorization(HttpRequest& httpRequest,
+                                    HttpResponse& httpResponse) {
   auto numbers = extractNumbers(httpRequest, httpResponse);
   auto [validNumbers, errorMessages] = processNumbers(numbers);
 
@@ -164,7 +198,25 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest, HttpResponse& http
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
   httpResponse.body() << "<!DOCTYPE html>\n"
                       << "<html lang=\"en\">\n"
-                      << "  <head><meta charset=\"ascii\"/><title>" << title << "</title></head>\n"
+                      << "  <head><meta charset=\"ascii\"/><title>" << title
+                      << "</title></head>\n"
+                      << "  <style>\n"
+                      << "    body { \n"
+                      << "      font-family: monospace;\n"
+                      << "      background-color: #121212;\n"
+                      << "      color: #FFFFFF;\n"
+                      << "    }\n"
+                      << "    .number { \n"
+                      << "      color: #FFFFFF;\n"
+                      << "    }\n"
+                      << "    a { \n"
+                      << "      color: #BB86FC;\n"
+                      << "      text-decoration: none;\n"
+                      << "    }\n"
+                      << "    a:hover { \n"
+                      << "      text-decoration: underline;\n"
+                      << "    }\n"
+                      << "  </style>\n"
                       << "  <body>\n"
                       << "  <h1>" << title << "</h1>\n";
 
@@ -173,7 +225,8 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest, HttpResponse& http
 
   // Print error messages
   for (const auto& errorMessage : errorMessages) {
-    httpResponse.body() << "<div class=\"number\">" << errorMessage << "</div><br>";
+    httpResponse.body() << "<div class=\"number\">" << errorMessage
+                        << "</div><br>";
   }
 
   // Add a link to try another factorization
@@ -193,7 +246,16 @@ bool FactWebApp::serveInvalidRequest(HttpResponse& httpResponse) {
                       << "<html lang=\"en\">\n"
                       << "  <meta charset=\"ascii\"/>\n"
                       << "  <title>" << title << "</title>\n"
-                      << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
+                      << "  <style>\n"
+                      << "    body { \n"
+                      << "      font-family: monospace;\n"
+                      << "      background-color: #121212;\n"
+                      << "      color: #FFFFFF;\n"
+                      << "    }\n"
+                      << "    .err { \n"
+                      << "      color: red;\n"
+                      << "    }\n"
+                      << "  </style>\n"
                       << "  <h1 class=\"err\">" << title << "</h1>\n"
                       << "  <p>Invalid request</p>\n"
                       << "  <hr><p><a href=\"/\">Back</a></p>\n"

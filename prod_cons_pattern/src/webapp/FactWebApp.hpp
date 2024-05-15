@@ -1,11 +1,20 @@
-// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
+/**
+ * @file FactWebApp.hpp
+ * @brief Header file for the FactWebApp class, a web application that calculates prime factors.
+ * @authors Andres Murillo, Tatiana Paramo,
+ *          Giuliana Ortega, Isabella Rodriguez
+ */
+
 #ifndef FACTWEBAPP_HPP
 #define FACTWEBAPP_HPP
 
-#include "HttpApp.hpp"
-#include "PrimeFactSolver.hpp"
 #include <vector>
 #include <string>
+#include <utility>
+#include "HttpApp.hpp"
+#include "PrimeFactSolver.hpp"
 
 /**
  * @brief A web application that calculates prime factors
@@ -25,7 +34,7 @@ class FactWebApp : public HttpApp {
   /// @return true If this application handled the request, false otherwise
   /// and another chained application should handle it
   bool handleHttpRequest(HttpRequest& httpRequest,
-    HttpResponse& httpResponse) override;
+                         HttpResponse& httpResponse) override;
   /// Called when the web server stops, in order to allow the web application
   /// clean up and finish as well
   void stop() override;
@@ -39,11 +48,13 @@ class FactWebApp : public HttpApp {
   /**
    * @brief Serves the factorization request.
    * 
-   * This method handles the HTTP request for factorization of numbers. It extracts the numbers from the request,
-   * performs the factorization, and generates an HTML response displaying the prime factorization results.
+   * This method handles the HTTP request for factorization of numbers.
+   * It extracts the numbers from the request, performs the factorization,
+   * and generates an HTML response displaying the prime factorization results.
    * 
    * @param httpRequest The HTTP request object containing the request details.
-   * @param httpResponse The HTTP response object to which the factorization results will be sent.
+   * @param httpResponse The HTTP response object to which the factorization results
+   *                     will be sent.
    * @return true if the factorization request was successfully handled, false otherwise.
    */
   bool serveFactorization(HttpRequest& httpRequest, HttpResponse& httpResponse);
@@ -53,7 +64,8 @@ class FactWebApp : public HttpApp {
    * 
    * This method generates an HTML response for invalid HTTP requests.
    * 
-   * @param httpResponse The HTTP response object to which the invalid request response will be sent.
+   * @param httpResponse The HTTP response object to which the invalid request
+   *                     response will be sent.
    * @return true if the invalid request response was successfully sent, false otherwise.
    */
   bool serveInvalidRequest(HttpResponse& httpResponse);
@@ -77,7 +89,8 @@ class FactWebApp : public HttpApp {
    * @param httpResponse The HTTP response object to handle any errors.
    * @return A vector of strings containing the decoded numbers.
    */
-  std::vector<std::string> extractNumbers(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  std::vector<std::string> extractNumbers(HttpRequest& httpRequest,
+    HttpResponse& httpResponse);
 
   /**
    * @brief Process the extracted numbers.
@@ -87,7 +100,8 @@ class FactWebApp : public HttpApp {
    * @param numbers A vector of strings containing the extracted numbers.
    * @return A pair containing a vector of valid integers and a vector of error messages.
    */
-  std::pair<std::vector<int64_t>, std::vector<std::string>> processNumbers(const std::vector<std::string>& numbers);
+  std::pair<std::vector<int64_t>, std::vector<std::string>>
+    processNumbers(const std::vector<std::string>& numbers);
 
   /**
    * @brief Generate HTML for factorization results.
@@ -97,7 +111,8 @@ class FactWebApp : public HttpApp {
    * @param factResults A vector of pairs containing the numbers and their factorization results.
    * @return A string containing the HTML representation of the results.
    */
-  std::string generateFactorizationHTML(const std::vector<std::pair<int64_t, std::vector<std::pair<int64_t, int>>>>& factResults);
+  std::string generateFactorizationHTML(const std::vector<std::pair<int64_t,
+    std::vector<std::pair<int64_t, int>>>>& factResults);
 };
 
 #endif  // FACTWEBAPP_HPP

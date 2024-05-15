@@ -1,8 +1,17 @@
-// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
+/**
+ * @file GoldWebApp.hpp
+ * @brief Header file for the FactWebApp class, a web application that calculates prime factors.
+ * @authors Andres Murillo, Tatiana Paramo,
+ *          Giuliana Ortega, Isabella Rodriguez
+ */
 
 #ifndef GOLDWEBAPP_HPP
 #define GOLDWEBAPP_HPP
 
+#include <string>  // Added include for string
+#include <vector>  // Added include for vector
 #include "HttpApp.hpp"
 #include "GoldBachSolver.hpp"
 #include "FactWebApp.hpp"
@@ -39,7 +48,8 @@ class GoldWebApp : public HttpApp {
    * @param httpResponse The HTTP response object.
    * @return true If this application handled the request, false otherwise.
    */
-  bool handleHttpRequest(HttpRequest& httpRequest, HttpResponse& httpResponse) override;
+  bool handleHttpRequest(HttpRequest& httpRequest,
+    HttpResponse& httpResponse) override;
 
   /**
    * @brief Called when the web server stops, allowing the web application to clean up and finish.
@@ -80,7 +90,8 @@ class GoldWebApp : public HttpApp {
    * @param httpResponse The HTTP response object.
    * @return A string containing the decoded numbers.
    */
-  std::string goldExtractNumbers(HttpRequest& httpRequest, HttpResponse& httpResponse);
+  std::string goldExtractNumbers(HttpRequest& httpRequest, HttpResponse&
+    httpResponse);
 
   /**
    * @brief Calculates Goldbach sums for a given list of numbers.
@@ -88,7 +99,8 @@ class GoldWebApp : public HttpApp {
    * @param numbers A vector of numbers for which to calculate Goldbach sums.
    * @return A vector of vectors containing the Goldbach sums.
    */
-  std::vector<std::vector<int64_t>> calculateGoldbach(std::vector<int64_t> numbers);
+  std::vector<std::vector<int64_t>> calculateGoldbach(std::vector<int64_t>
+     numbers);
 
   /**
    * @brief Prints the Goldbach sums results in the HTTP response.
@@ -97,7 +109,8 @@ class GoldWebApp : public HttpApp {
    * @param numbers The original numbers provided in the request.
    * @param httpResponse The HTTP response object.
    */
-  void printGoldbach(std::vector<std::vector<int64_t>> goldbachResults, std::vector<int64_t> numbers, HttpResponse& httpResponse);
+  void printGoldbach(std::vector<std::vector<int64_t>> goldbachResults,
+                     std::vector<int64_t> numbers, HttpResponse& httpResponse);
 
   /// Instance of GoldBachSolver to calculate Goldbach sums
   GoldBachSolver goldbachObj;

@@ -1,4 +1,5 @@
-// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
 
 #include <cassert>
 #include <stdexcept>
@@ -14,19 +15,18 @@
 #include "HttpConnectionHandler.hpp"
 
 const char* const usage =
-  "Usage: webserv [port] [handlers]\n"
-  "\n"
-  "  port        Network port to listen incoming HTTP requests, default "
+    "Usage: webserv [port] [handlers]\n"
+    "\n"
+    "  port        Network port to listen incoming HTTP requests, default "
     DEFAULT_PORT "\n"
-  "  handlers    Number of connection handler threads\n";
+    "  handlers    Number of connection handler threads\n";
 
-HttpServer::HttpServer(){
-}
+HttpServer::HttpServer() {}
 
 HttpServer::~HttpServer() {
   // Deleting the connection handlers
   for (int index = 0; index < connectionCount; ++index) {
-    delete(this->connections[index]); 
+    delete this->connections[index];
   }
 }
 
@@ -55,36 +55,36 @@ int HttpServer::run(int argc, char* argv[]) {
       this->startApps();
       stopApps = true;
 
-      // Reserve memory for the connection handler vector before 
+      // Reserve memory for the connection handler vector before
       // instantiating them
       this->applications.reserve(this->connectionCount);
 
-      for (int index = 0 ;  index < this->connectionCount ; index++) {
+      for (int index = 0; index < this->connectionCount; index++) {
         // Creating instances of ConnectionHandler
         // Set the consumingQueue of each connection handler
-        this->connections.push_back(new HttpConnectionHandler
-          (&this->applications, &this->consumingQueue));
-        
+        this->connections.push_back(new HttpConnectionHandler(
+            &this->applications, &this->consumingQueue));
+
         // Initialize all threads
         this->connections[index]->startThread();
       }
       // Start waiting for connections
       this->listenForConnections(this->port);
       const NetworkAddress& address = this->getNetworkAddress();
-      Log::append(Log::INFO, "webserver", "Listening on " + address.getIP()
-        + " port " + std::to_string(address.getPort()));
+      Log::append(Log::INFO, "webserver",
+                  "Listening on " + address.getIP() + " port " +
+                  std::to_string(address.getPort()));
 
       // Accept all client connections. The main process will get blocked
       // running this method and will not return. When HttpServer::stop() is
       // called from another execution thread, an exception will be launched
       // that stops the acceptAllConnections() invocation and enters in the
       // catch below. Then, the main thread can continue stopping apps,
-      /// finishing the server and any further cleaning it requires.
+      // finishing the server and any further cleaning it requires.
       this->acceptAllConnections();
     }
   } catch (const std::runtime_error& error) {
     std::cerr << "error: " << error.what() << std::endl;
-   
   }
 
   // Finalize by stopping socket conditions
@@ -98,7 +98,6 @@ int HttpServer::run(int argc, char* argv[]) {
   Log::getInstance().stop();
   return EXIT_SUCCESS;
 }
-
 
 void HttpServer::startApps() {
   for (size_t index = 0; index < this->applications.size(); ++index) {
@@ -132,7 +131,7 @@ bool HttpServer::analyzeArguments(int argc, char* argv[]) {
     this->port = argv[1];
   }
 
-  if(argc == 3) {
+  if (argc == 3) {
     this->port = argv[1];
     this->connectionCount = std::stoi(argv[2]);
   } else {
@@ -143,21 +142,20 @@ bool HttpServer::analyzeArguments(int argc, char* argv[]) {
 }
 
 void inline HttpServer::handleClientConnection(Socket& client) {
-  // enqueue sockets
+  // Enqueue sockets
   this->consumingQueue.enqueue(client);
-
 }
 
 // Method to finalize the server
-void HttpServer::finalServer(){
+void HttpServer::finalServer() {
   // Until the number of sockets sent by HttpServer
-  for (int index = 0; index < this->connectionCount; ++index){
+  for (int index = 0; index < this->connectionCount; ++index) {
     this->consumingQueue.enqueue(Socket());
   }
 
   for (int index = 0; index < this->connectionCount; ++index) {
     // Wait for socket threads to finish
-    this->connections[index]->waitToFinish();  
+    this->connections[index]->waitToFinish();
   }
   std::cout << "All Threads close ..." << std::endl;
 }

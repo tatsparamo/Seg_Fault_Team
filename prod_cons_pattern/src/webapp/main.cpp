@@ -12,9 +12,6 @@
 #include <iostream>
 
 
-// TODO(you): Register a signal handler for Ctrl+C and kill, and stop the server
-// TODO(you): Make your signal handler to print the thread id running it
-
 // Signal handling function
 void signal_handler(int signal) {
   std::cout << "Ctrl+C held down. Coming out...("<< signal <<")"<< std::endl;

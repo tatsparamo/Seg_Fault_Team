@@ -1,4 +1,5 @@
-// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
 
 #include "HttpConnectionHandler.hpp"
 #include "Log.hpp"
@@ -23,7 +24,7 @@ int HttpConnectionHandler::run() {
 }
 
 void HttpConnectionHandler::consume(Socket client) {
- // TODO(you): Move following loop to a consumer HttpConnectionHandler class
+  // TODO(you): Move following loop to a consumer HttpConnectionHandler class
   // While the same client asks for HTTP requests in the same connection
   while (true) {
     // Create an object that parses the HTTP request from the socket
@@ -65,7 +66,7 @@ bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
   return this->route(httpRequest, httpResponse);
 }
 
-bool HttpConnectionHandler::route(HttpRequest& httpRequest, 
+bool HttpConnectionHandler::route(HttpRequest& httpRequest,
   HttpResponse& httpResponse) {
   // Traverse the chain of applications
   for (size_t index = 0; index < (*this->applications).size(); ++index) {

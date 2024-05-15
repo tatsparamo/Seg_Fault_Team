@@ -18,13 +18,8 @@ procedure consume(client: Socket) do
     HttpRequest httpRequest(client)
     // Si la solicitud no es válida o ocurrió un error
     if no httpRequest.parse() then
-      // Las solicitudes no válidas son normales después de una solicitud
-      // válida anterior. No cerrar la conexión todavía, porque la solicitud
-      // válida puede tardar en procesarse. Simplemente dejar de esperar más
-      // solicitudes
       break
-    // Se recibió una solicitud completa del cliente HTTP. Crear un objeto para
-    // que el servidor responda a la solicitud del cliente
+      
     HttpResponse httpResponse(client)
     // Dar a la subclase una oportunidad de responder la solicitud HTTP
     handled := this.handleHttpRequest(httpRequest, httpResponse)

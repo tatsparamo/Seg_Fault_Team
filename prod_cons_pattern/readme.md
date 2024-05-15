@@ -24,7 +24,9 @@ Estas aplicaciones web proporcionarán a los usuarios herramientas para analizar
 ### **Aspectos Generales**
 
 Este proyecto no solo aborda la creación de un servidor web concurrente sino que también integra aplicaciones matemáticas complejas en un entorno interactivo, desafiando a los estudiantes a implementar soluciones eficientes en términos de computación y diseño de sistemas. Además, ofrece una oportunidad para aplicar teorías matemáticas en un contexto práctico y accesible, lo que potencia el aprendizaje y la aplicación de conocimientos teóricos en problemas reales.
-
+### **Diseño del programa**
+En esta imagen se puede observar el diseño de forma visual que debe tener el programa. 
+![Home Image](design/images/ProdCons.svg)
 ## Manual de Uso
 ### Construcción y Ejecución
 Este programa está escrito en C++, asegurando compatibilidad y rendimiento. Ademas tambien esta usando HTML para poder tener fincionamiento en la web. Para compilarlo, necesitarás un compilador de C++. El siguiente comando puede ser utilizado para compilar el programa:
@@ -55,27 +57,27 @@ En este apartado se va a mostrar como se van viendo las ventanas en la web.
 #### Home Page
 En esta pagina se muestran las dos apps, golbach y factPrime, son botones de acuerdo a cual se toque se realiza una u otra.
 
-![Home Image](design/Website/home.png)
+![Home Image](design/images/home.png)
 
 #### GoldBach Page
 En esta pagina se muestra un espacio en el cual se puede escribir de uno o mas numeros que son los que van a ser procesados. Una vez procesados se le da al boton de ```Calculate Goldbach Sums``` y esto hara que se calculen las sumas. 
 
-![Home Image](design/Website/gold.png)
+![Home Image](design/images/gold.png)
 
 #### GoldBach Results Page
 Una vez procesados los numeros se muestran de la forma que se observa en la imagen, es posible volver a realizar otra prueba si se presiona ```Try another set of numbers```.
 
-![Home Image](design/Website/goldResults.png)
+![Home Image](design/images/goldResults.png)
 
 #### Fact Prime Page
 La pagina de Fact Prime es similar, se deben digitar los numeros que se quieren procesar en el espacio que se muestra y despues presionar ```Factorize``` y esto hara que se calculen las factorizaciones.
 
-![Home Image](design/Website/primeFact.png)
+![Home Image](design/images/primeFact.png)
 
 #### Fact Prime Results Page
 En esta pagina se muestran los resultados de las factorizaciones, tambien es posible volver a realizar otra prueba presionando ```Try another set of numbers```.
 
-![Home Image](design/Website/primeFactResults.png)
+![Home Image](design/images/primeFactResults.png)
 
 ### Control de valores invalidos
 En caso de que se introduzcan valores invalidos se mostrara lo siguiente:

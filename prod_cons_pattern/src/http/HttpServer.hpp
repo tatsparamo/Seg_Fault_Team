@@ -1,4 +1,5 @@
-// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega, Isabella Rodriguez>
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
 // Copyright 2021 Jeisson Hidalgo-Cespedes. Universidad de Costa Rica. CC BY 4.0
 /**
  * @file HttpServer.hpp
@@ -79,8 +80,8 @@ class HttpServer : public TcpServer {
   /// If an application detects the request is for it, the application will
   /// call the httpResponse.send() and the chain stops. If no web app serves
   /// the request, the not found page will be served.
-  
-  /// Vector used for client applications 
+
+  /// Vector used for client applications
   std::vector<HttpApp*> applications;
   /// Queue used for storing incoming client connections
   Queue<Socket> consumingQueue;
@@ -131,7 +132,7 @@ class HttpServer : public TcpServer {
   /// Method to finalize the server
   void finalServer();
 
-  private:
+ private:
   /// Constructor
   HttpServer();
   /// Destructor

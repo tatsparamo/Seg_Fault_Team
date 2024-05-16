@@ -33,18 +33,7 @@ procedure serveHomepage(httpRequest: HttpRequest, httpResponse: HttpResponse)
 
   // Construir el cuerpo de la respuesta
   title := "Goldbach Sums"
-  httpResponse.body() << "<!DOCTYPE html>\n"
-    << "<html lang=\"en\">\n"
-    << "  <meta charset=\"ascii\"/>\n"
-    << "  <title>" << title << "</title>\n"
-    << "  <style>body {font-family: monospace}</style>\n"
-    << "  <h1>" << title << "</h1>\n"
-    << "  <form method=\"get\" action=\"/gold/gold\">\n"
-    << "    <label for=\"numbers\">Numbers (comma separated):</label>\n"
-    << "    <input type=\"text\" name=\"numbers\" required/>\n"
-    << "    <button type=\"submit\">Calculate Goldbach Sums</button>\n"
-    << "  </form>\n"
-    << "</html>\n"
+  httpResponse.body() = htmlCode;
 
   // Enviar la respuesta al cliente (user agent)
   return httpResponse.send()
@@ -103,11 +92,7 @@ procedure printGoldbach(goldbachResults: array de array de int64_t, numbers:
   title := "Goldbach Conjecture Results"
   httpResponse.setHeader("Server", "AttoServer v1.0")
   httpResponse.setHeader("Content-type", "text/html; charset=ascii")
-  httpResponse.body() << "<!DOCTYPE html>\n"
-    << "<html lang=\"en\">\n"
-    << "<head><meta charset=\"ascii\"/><title>" << title << "</title></head>\n"
-    << "<body>\n"
-    << "<h1>" << title << "</h1>\n"
+  httpResponse.body() = htmlCode;
 
   for i from 0 to goldbachResults.size() - 1 do
     number := numbers[i]
@@ -132,9 +117,7 @@ procedure printGoldbach(goldbachResults: array de array de int64_t, numbers:
       httpResponse.body() << "</p>\n"
 
   // Enlace de vuelta a la página principal de Goldbach
-  httpResponse.body() << "<a href=\"/gold\">Try another set of numbers</a>\n"
-    << "</body>\n"
-    << "</html>\n"
+  httpResponse.body() = htmlCode;
 end
 
 procedure serveGoldbach(httpRequest: HttpRequest, httpResponse: HttpResponse) 
@@ -161,14 +144,6 @@ procedure serveGoldInvalidRequest(httpResponse: HttpResponse) returns bool do
   title := "Invalid request"
   httpResponse.setHeader("Server", "AttoServer v1.1")
   httpResponse.setHeader("Content-type", "text/html; charset=ascii")
-  httpResponse.body() << "<!DOCTYPE html>\n"
-    << "<html lang=\"en\">\n"
-    << "  <meta charset=\"ascii\"/>\n"
-    << "  <title>" << title << "</title>\n"
-    << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
-    << "  <h1 class=\"err\">" << title << "</h1>\n"
-    << "  <p>Invalid request</p>\n"
-    << "  <hr><p><a href=\"/\">Back</a></p>\n"
-    << "</html>\n"
+  httpResponse.body() = htmlCode;
   return httpResponse.send()
 end

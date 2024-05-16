@@ -96,6 +96,11 @@ error: could not accept client connection
 All Threads close ...
 ```
 
+## Readme de Design
+
+Para una mejor vista del diseño del programa, pseudocodigos y diagramas UML [README Design](/prod_cons_pattern/design/readme.md).
+
+
 ## **Créditos**
 * **Autor:** ANDRES MURILLO MURILLO 
 * **Carnet:** C15424

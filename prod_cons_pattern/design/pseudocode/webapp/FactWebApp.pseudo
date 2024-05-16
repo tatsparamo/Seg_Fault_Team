@@ -35,18 +35,7 @@ procedure serveHomepage(httpRequest: HttpRequest, httpResponse: HttpResponse)
 
   // Construir el cuerpo de la respuesta
   title := "Prime factorization"
-  httpResponse.body() << "<!DOCTYPE html>\n"
-                      << "<html lang=\"en\">\n"
-                      << "  <meta charset=\"ascii\"/>\n"
-                      << "  <title>" << title << "</title>\n"
-                      << "  <style>body {font-family: monospace}</style>\n"
-                      << "  <h1>" << title << "</h1>\n"
-                      << "  <form method=\"get\" action=\"/fact/fact\">\n"
-                      << "    <label for=\"numbers\">Numbers (comma separated)</label>\n"
-                      << "    <input type=\"text\" name=\"numbers\" required/>\n"
-                      << "    <button type=\"submit\">Factorize</button>\n"
-                      << "  </form>\n"
-                      << "</html>\n"
+  httpResponse.body() = htmlCode; 
 
   // Enviar la respuesta al cliente (user agent)
   return httpResponse.send()
@@ -147,11 +136,7 @@ procedure serveFactorization(httpRequest: HttpRequest, httpResponse:
   title := "Prime Factorization Results"
   httpResponse.setHeader("Server", "AttoServer v1.0")
   httpResponse.setHeader("Content-type", "text/html; charset=ascii")
-  httpResponse.body() << "<!DOCTYPE html>\n"
-                      << "<html lang=\"en\">\n"
-                      << "  <head><meta charset=\"ascii\"/><title>" << title << "</title></head>\n"
-                      << "  <body>\n"
-                      << "  <h1>" << title << "</h1>\n"
+  httpResponse.body() = htmlCode;
 
   // Generar y agregar HTML de resultados de factorización
   httpResponse.body() << generateFactorizationHTML(factResults)
@@ -161,9 +146,7 @@ procedure serveFactorization(httpRequest: HttpRequest, httpResponse:
     httpResponse.body() << "<div class=\"number\">" << errorMessage << "</div><br>"
 
   // Agregar un enlace para intentar otra factorización
-  httpResponse.body() << "  <a href=\"/fact\">Try another set of numbers</a>\n"
-                      << "  </body>\n"
-                      << "</html>\n"
+  httpResponse.body() = htmlCode;
 
   return httpResponse.send()
 end
@@ -173,14 +156,6 @@ procedure serveInvalidRequest(httpResponse: HttpResponse) returns bool do
   title := "Invalid request"
   httpResponse.setHeader("Server", "AttoServer v1.1")
   httpResponse.setHeader("Content-type", "text/html; charset=ascii")
-  httpResponse.body() << "<!DOCTYPE html>\n"
-                      << "<html lang=\"en\">\n"
-                      << "  <meta charset=\"ascii\"/>\n"
-                      << "  <title>" << title << "</title>\n"
-                      << "  <style>body {font-family: monospace} .err {color: red}</style>\n"
-                      << "  <h1 class=\"err\">" << title << "</h1>\n"
-                      << "  <p>Invalid request</p>\n"
-                      << "  <hr><p><a href=\"/\">Back</a></p>\n"
-                      << "</html>\n"
+  httpResponse.body() = htmlCode;
   return httpResponse.send()
 end

@@ -30,21 +30,7 @@ procedure serveHomepage(httpRequest: HttpRequest, httpResponse: HttpResponse)
   httpResponse.setHeader("Content-type", "text/html; charset=ascii")
 
   // Construir el cuerpo de la respuesta
-  httpResponse.body() << "<!DOCTYPE html>\n"
-    << "<html lang=\"en\">\n"
-    << "  <meta charset=\"ascii\"/>\n"
-    << "  <title>Home</title>\n"
-    << "  <style>body {font-family: monospace}</style>\n"
-    << "  <h1>Welcome to the Segmentation Fault Project</h1>\n"
-    << "  <div>\n"
-    << "    <a href=\"/fact\" style=\"text-decoration: none;\">\n"
-    << "      <button type=\"button\">Prime Factorization</button>\n"
-    << "    </a>\n"
-    << "    <a href=\"/gold\" style=\"text-decoration: none;\">\n"
-    << "      <button type=\"button\">Goldbach Sums</button>\n"
-    << "    </a>\n"
-    << "  </div>\n"
-    << "</html>\n"
+  httpResponse.body() = htmlCode;
 
   return httpResponse.send()
 end

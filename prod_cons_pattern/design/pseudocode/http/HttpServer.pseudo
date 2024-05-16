@@ -1,11 +1,5 @@
-const usage :=
-  "Usage: webserv [port] [handlers]\n"
-  "\n"
-  "  port        Network port to listen incoming HTTP requests, default DEFAULT_PORT\n"
-  "  handlers    Number of connection handler threads\n"
 
-procedure HttpServer() do
-end
+procedure HttpServer()
 
 procedure ~HttpServer() do
   // Eliminar los manejadores de conexión
@@ -58,7 +52,7 @@ procedure run(argc: entero, argv: array de cadena) returns entero do
       // Aceptar todas las conexiones de clientes
       this.acceptAllConnections()
   catch (error: runtime_error) do
-    imprimir "error: " + error.what()
+    print "error: " + error.what()
   end
 
   // Finalizar deteniendo condiciones de socket
@@ -93,7 +87,7 @@ procedure analyzeArguments(argc: entero, argv: array de cadena) returns bool do
   for index from 1 to argc - 1 do
     argument := argv[index]
     if encontrar "help" en argument then
-      imprimir usage
+      print usage
       return FALSE
   end
 
@@ -123,5 +117,5 @@ procedure finalServer() do
   for index from 0 to this.connectionCount - 1 do
     // Esperar a que los hilos de socket terminen
     this.connections[index].waitToFinish()
-  imprimir "All Threads close ..."
+  print "All Threads close ..."
 end

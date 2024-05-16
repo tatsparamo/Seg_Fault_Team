@@ -1,14 +1,7 @@
-procedure FactWebApp() do
-end
-
-procedure ~FactWebApp() do
-end
-
-procedure start() do
-end
-
-procedure stop() do
-end
+procedure FactWebApp()
+procedure ~FactWebApp()
+procedure start()
+procedure stop()
 
 procedure handleHttpRequest(httpRequest: HttpRequest, httpResponse: 
   HttpResponse) returns bool do

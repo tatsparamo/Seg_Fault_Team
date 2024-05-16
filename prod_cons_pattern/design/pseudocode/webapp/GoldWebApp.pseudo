@@ -1,14 +1,7 @@
-procedure GoldWebApp() do
-end
-
-procedure ~GoldWebApp() do
-end
-
-procedure start() do
-end
-
-procedure stop() do
-end
+procedure GoldWebApp()
+procedure ~GoldWebApp()
+procedure start()
+procedure stop()
 
 procedure handleHttpRequest(httpRequest: HttpRequest, httpResponse: 
   HttpResponse) returns bool do

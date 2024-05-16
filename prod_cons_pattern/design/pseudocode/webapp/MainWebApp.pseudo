@@ -1,15 +1,7 @@
-procedure MainWebApp() do
-end
-
-procedure ~MainWebApp() do
-end
-
-procedure start() do
-end
-
-procedure stop() do
-end
-
+procedure MainWebApp()
+procedure ~MainWebApp()
+procedure start()
+procedure stop()
 procedure handleHttpRequest(httpRequest: HttpRequest, httpResponse: 
   HttpResponse) returns bool do
 

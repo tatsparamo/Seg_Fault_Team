@@ -50,8 +50,25 @@ Info    webserver    Listening on 0.0.0.0 port 8080
 Esto significa que esta habilitado ese puerto en la web, y se podra ir a un navegador y poner el siguiente link:
 ```
 http://localhost:8080
+```
+### Pruebas de estres
+Para realizar las pruebas de estres se deben realizar estos pasos, primero ejecutar el siguiente comando:
+```
+bin/prod_cons_pattern 8080 10
+```
+
+Despues de ejecutar de ejecutar eso en una terminal, se debe abrir otra terminal y ejecutar los siguientes comandos:
+```
+httperf --server localhost --port 8080 --uri /gold/gold?numbers=123 --num-conns 200 --rate 50 --num-call 3 --timeout 1
+```
 
 ```
+httperf --server localhost --port 8080 --uri /gold/gold?numbers=123 --num-conns 200 --rate 50 --num-call 1 --timeout 1
+```
+```
+httperf --server localhost --port 8080 --uri /gold/gold?numbers=123 --num-conns 200 --rate 50 --num-call 3 --timeout 1
+```
+Si se desea probar la otra app, se debe cambiar la uri por: ```--uri /fact/fact?numbers=123```
 ### Visualizacion de la Web
 En este apartado se va a mostrar como se van viendo las ventanas en la web. 
 #### Home Page
@@ -79,13 +96,13 @@ En esta pagina se muestran los resultados de las factorizaciones, tambien es pos
 
 ![Home Image](design/images/primeFactResults.png)
 
-### Control de valores invalidos
+### **Control de valores invalidos**
 En caso de que se introduzcan valores invalidos se mostrara lo siguiente:
 
-#### Aspectos generales
+#### **Aspectos generales**
 Cabe a mencionar que tambien es posble poner los numeros para procesar directamente en el url de la pagina, y actualizando la pagina se mostraran los resultdos. En caso de que la entrada no se lea correctamente o exista algun error, se despletara una ventana que dice **INVALID REQUEST**. 
 
-#### Finalizacion del programa
+#### **Finalizacion del programa**
 Cuando se desee finalizar el programa, se puede detener haciendo que los puertos dejen de ser escuchados, esto se hace dirigiendose a la terminal donde se este ejecutando y presionando ***Ctrl+c***, esto notificara al servidor y liberara los recursos y se detendra. Tambien es posible detener el programa con el comando ***kill***
 
 ```
@@ -96,7 +113,7 @@ error: could not accept client connection
 All Threads close ...
 ```
 
-## Readme de Design
+### **Readme de Design**
 
 Para una mejor vista del diseño del programa, pseudocodigos y diagramas UML [README Design](/prod_cons_pattern/design/readme.md).
 

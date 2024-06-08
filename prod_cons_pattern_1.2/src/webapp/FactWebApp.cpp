@@ -14,6 +14,7 @@
 #include "GoldWebApp.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
+#include "FactAnaUri.cpp"
 
 FactWebApp::FactWebApp() {}
 
@@ -21,6 +22,28 @@ FactWebApp::~FactWebApp() {}
 
 void FactWebApp::start() {
   // TODO(Andres): Start producers, consumers, assemblers...
+  
+  // el key
+  // si da error corregir con otro fact
+  this->key = "fact";
+
+  // instanciar Analizador URI
+  this->anaUri = new FactAnaUri();
+  this->anaUri->createOwnQueue();
+  
+  // TODO instanciar Solvers
+  // TODO instanciar Ordenador
+  // TODO instanciar CreadorHtml
+
+  // TODO definir cominicacion Analizador URI
+  // TODO definir cominicacion Solvers
+  // TODO definir cominicacion Ordenador
+  // TODO definir cominicacion CreadorHtml
+
+  // TODO definir cola de entrada
+  this->entranceQueue = this->anaUri->getConsumingQueue();
+  //TODO: iniciar los hilos 
+
 }
 
 void FactWebApp::stop() {

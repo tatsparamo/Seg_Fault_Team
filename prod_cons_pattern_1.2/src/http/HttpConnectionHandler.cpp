@@ -5,9 +5,10 @@
 #include "Log.hpp"
 #include "HttpResponse.hpp"
 #include "HttpRequest.hpp"
-#include "HttpServer.hpp"
 #include "NetworkAddress.hpp"
-#include "Socket.hpp"
+
+HttpConnectionHandler::HttpConnectionHandler()
+  : applications(nullptr){}
 
 HttpConnectionHandler::HttpConnectionHandler(
   std::vector<HttpApp*>* applications = nullptr,
@@ -15,7 +16,7 @@ HttpConnectionHandler::HttpConnectionHandler(
   Queue<Socket>* queueSockets = nullptr):
   applications(applications) {
     this->consumingQueue = queueSockets;
-  }
+}
 
 int HttpConnectionHandler::run() {
   // Start the forever loop to consume all the messages that arrive
@@ -39,16 +40,22 @@ void HttpConnectionHandler::consume(Socket client) {
     // A complete HTTP client request was received. Create an object for the
     // server responds to that client's request
     HttpResponse httpResponse(client);
+
+    reqRes_t rq(httpRequest, httpResponse);
     // Give subclass a chance to respond the HTTP request
-    const bool handled = this->handleHttpRequest(httpRequest, httpResponse);
+    // const bool handled = this->handleHttpRequest(httpRequest, httpResponse);
     // If subclass did not handle the request or the client used HTTP/1.0
-    if (!handled || httpRequest.getHttpVersion() == "HTTP/1.0") {
+    if ( httpRequest.getHttpVersion() == "HTTP/1.0") {
       // The socket will not be more used, close the connection
       client.close();
       break;
     }
+
+    // TODO encolar
+    produce (rq);
   }
 }
+
 
 bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
     HttpResponse& httpResponse) {

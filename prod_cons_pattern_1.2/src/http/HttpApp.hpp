@@ -4,6 +4,9 @@
 #define HTTPAPP_H
 
 #include "common.hpp"
+#include "Queue.hpp"
+#include "Structs.hpp"
+#include <string.h>
 
 class HttpRequest;
 class HttpResponse;
@@ -18,6 +21,8 @@ class HttpApp {
   DISABLE_COPY(HttpApp);
 
  public:
+  std::string key;
+  Queue<reqRes_t>* entranceQueue;
   /// Constructor
   HttpApp() = default;
   /// Destructor

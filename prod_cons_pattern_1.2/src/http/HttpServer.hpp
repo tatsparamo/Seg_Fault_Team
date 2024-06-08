@@ -17,7 +17,9 @@
 #include "HttpServer.hpp"
 #include "Socket.hpp"
 #include "HttpConnectionHandler.hpp"
+#include "HttpDispatcher.hpp"
 #include "Queue.hpp"
+
 
 
 class HttpConnectionHandler;
@@ -73,6 +75,8 @@ class HttpServer : public TcpServer {
  protected:
   /// Lookup criteria for searching network information about this host
   struct addrinfo hints;
+  // numero de hilos
+  size_t numHandlers;
   /// TCP port where this web server will listen for connections
   const char* port = DEFAULT_PORT;
   /// Chain of registered web applications. Each time an incoming HTTP request
@@ -91,6 +95,9 @@ class HttpServer : public TcpServer {
   Queue<Socket>* socketQueue;
   /// Vector of HttpConnectionHandler instances
   std::vector<HttpConnectionHandler*> connections;
+
+  // TODO: Dispatcher
+  HttpDispatcher* dispatcher;
 
   /// Analyze the command line arguments
   /// @return true if program can continue execution, false otherwise

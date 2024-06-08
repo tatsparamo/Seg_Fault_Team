@@ -14,6 +14,7 @@
 #include <string>
 #include <utility>
 #include "HttpApp.hpp"
+#include "FactAnaUri.cpp"
 #include "PrimeFactSolver.hpp"
 
 /**
@@ -24,6 +25,8 @@ class FactWebApp : public HttpApp {
   DISABLE_COPY(FactWebApp);
 
  public:
+
+  FactAnaUri* anaUri;
   /// Constructor
   FactWebApp();
   /// Destructor

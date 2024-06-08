@@ -20,15 +20,24 @@
 #include "HttpServer.hpp"
 #include "NetworkAddress.hpp"
 #include "HttpApp.hpp"
+#include "Structs.hpp"
+#include "Assembler.hpp"
 
 /**
  * @brief Base class for all web applications that can be registered with the
  * web server.
  */
-class HttpConnectionHandler: public virtual Consumer<Socket> {
+class HttpConnectionHandler: public Assembler<Socket, reqRes> {
   DISABLE_COPY(HttpConnectionHandler);
 
  public:
+
+  /**
+   * @brief Default constructor.
+   */ 
+  HttpConnectionHandler();
+
+
   /**
    * @brief Constructor.
    * @param applications Pointer to the vector of applications.
@@ -50,13 +59,13 @@ class HttpConnectionHandler: public virtual Consumer<Socket> {
    * @brief Runs the HTTP connection handler.
    * @return Exit status.
    */
-  int run();
+  int run() override;
 
   /**
    * @brief Consumes a socket.
    * @param data The socket to consume.
    */
-  void consume(Socket data);
+  void consume(Socket data) override;
 
   /**
    * @brief Handles an HTTP request.

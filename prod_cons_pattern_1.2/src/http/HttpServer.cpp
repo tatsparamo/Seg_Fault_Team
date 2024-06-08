@@ -21,10 +21,13 @@ const char* const usage =
     DEFAULT_PORT "\n"
     "  handlers    Number of connection handler threads\n";
 
-HttpServer::HttpServer() {}
+HttpServer::HttpServer() {
+  this->socketQueue = new Queue<Socket>();
+}
 
 HttpServer::~HttpServer() {
   // Deleting the connection handlers
+  delete this->socketQueue;
   for (int index = 0; index < connectionCount; ++index) {
     delete this->connections[index];
   }
@@ -54,6 +57,38 @@ int HttpServer::run(int argc, char* argv[]) {
       // Start all web applications
       this->startApps();
       stopApps = true;
+      // crear instancias
+      this->connections.resize(this->numHandlers);
+
+      for (size_t i = 0; i< this->numHandlers; i++) {
+        this->connections[i] = new HttpConnectionHandler();
+      }
+
+      // TODO instanciar dispatcher
+      this->dispatcher = new HttpDispatcher();
+      this->dispatcher->createOwnQueue();
+      
+      for (size_t i = 0; i< this->numHandlers; i++) {
+        this->connections[i]->setConsumingQueue(this->socketQueue);
+        // TODO: setear cola de produccion
+        this->connections[i]->
+          setProducingQueue(this->dispatcher->getConsumingQueue());
+      }
+      // TODO: setear cola del dispatcher
+      for (size_t i = 0; i< this->applications.size(); i++) {
+        // registrar colas de apps
+        this->dispatcher->registerRedirect(this->applications[i]->key
+          , this->applications[i]->entranceQueue);
+      }
+
+      //  Iniciar threads
+      for (size_t i = 0; i< this->numHandlers; i++) {
+        this->connections[i]->startThread();
+      }
+      this->dispatcher->startThread();
+
+
+
 
       // Reserve memory for the connection handler vector before
       // instantiating them

@@ -1,0 +1,37 @@
+procedure isPrime(num: int64_t) returns bool do
+  if num <= 1 then
+    return FALSE
+  if num <= 3 then
+    return TRUE
+  if num % 2 == 0 || num % 3 == 0 then
+    return FALSE
+  for i from 5 while i * i <= num by 6 do
+    if num % i == 0 || num % (i + 2) == 0 then
+    return FALSE
+  return TRUE
+end
+  
+procedure calculateSums(numbers: array of int64_t) returns array of array 
+  of int64_t do
+
+  results := array vacío de array de int64_t
+  
+  for each number in numbers do
+    tempVector := array vacío de int64_t
+    if number > 5 then
+      if number % 2 == 0 then  // Conjetura fuerte: sumas de dos primos
+        for i from 2 to number / 2 do
+          if isPrime(i) && isPrime(number - i) then
+            agregar i a tempVector
+            agregar number - i a tempVector
+      else  // Conjetura débil: sumas de tres primos
+        for i from 2 to number do
+          for j from i to number do
+            k := number - i - j
+            if k >= j && isPrime(i) && isPrime(j) && isPrime(k) then
+              agregar i a tempVector
+              agregar j a tempVector
+              agregar k a tempVector
+    agregar tempVector a results
+  return results
+end

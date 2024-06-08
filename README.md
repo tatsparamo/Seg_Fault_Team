@@ -1,4 +1,4 @@
-# Proyecto 1.1 Servidor web concurrente y distribuido
+# Proyecto Servidor web concurrente y distribuido
 ## Integrantes: 
 * **Autor:** ANDRES MURILLO MURILLO 
 * **Carnet:** C15424

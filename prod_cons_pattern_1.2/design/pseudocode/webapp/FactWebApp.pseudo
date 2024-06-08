@@ -1,0 +1,154 @@
+procedure FactWebApp()
+procedure ~FactWebApp()
+procedure start()
+procedure stop()
+
+procedure handleHttpRequest(httpRequest: HttpRequest, httpResponse: 
+  HttpResponse) returns bool do
+
+  // Si se solicitó la página de inicio
+  if httpRequest.getMethod() = "GET" y httpRequest.getURI() = "/fact" then
+    return this.serveHomepage(httpRequest, httpResponse)
+  // Si la solicitud comienza con "fact/" es para esta aplicación web
+  if httpRequest.getURI().rfind("/fact/fact", 0) = 0 then
+    return this.serveFactorization(httpRequest, httpResponse)
+  // Solicitud no reconocida
+  return FALSE
+end
+
+// Método que sirve la página de inicio
+procedure serveHomepage(httpRequest: HttpRequest, httpResponse: HttpResponse) 
+  returns bool do
+
+  (void)httpRequest  // No usamos el objeto httpRequest directamente
+
+  // Establecer metadatos de la respuesta HTTP (encabezados)
+  httpResponse.setHeader("Server", "AttoServer v1.1")
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+
+  // Construir el cuerpo de la respuesta
+  title := "Prime factorization"
+  httpResponse.body() = htmlCode; 
+
+  // Enviar la respuesta al cliente (user agent)
+  return httpResponse.send()
+end
+
+// Decodificar URL
+procedure decodeURL(url: cadena) returns cadena do
+  result := ""
+  char ch
+  i := 0
+  ii := 0
+  while i < url.length() do
+    if int(url[i]) = 37 then
+      sscanf(url.substr(i + 1, 2).c_str(), "%x", &ii)
+      ch := static_cast<char>(ii)
+      result += ch
+      i := i + 2
+    else if url[i] = '+' then
+      result += ' '
+    else
+      result += url[i]
+    i := i + 1
+  return result
+end
+
+// Extraer números de la solicitud
+procedure extractNumbers(httpRequest: HttpRequest, httpResponse: HttpResponse) 
+  returns array of cadena do
+    
+  matches := array vacío de cadena
+  decodedNumbers := array vacío de cadena
+  // Regex para extraer números después de "numbers="
+  inQuery := regex("^/fact/fact(/|\\?numbers=)(.*)$")  
+  if regex_search(httpRequest.getURI(), matches, inQuery) then
+    // Decodificar la cadena de números codificada en URL
+    encodedNumbers := matches[2]
+    decodedString := decodeURL(encodedNumbers)
+    iss := istringstream(decodedString)
+    number := ""
+    while getline(iss, number, ',') do
+      decodedNumbers.push_back(number)
+  else
+    // Manejar solicitudes inválidas
+    serveInvalidRequest(httpResponse)
+  return decodedNumbers
+end
+
+// Procesar los números y manejar errores
+procedure processNumbers(numbers: array of cadena) returns pair<array of 
+  int64_t, array of cadena> do
+
+  validNumbers := array vacío de int64_t
+  errorMessages := array vacío de cadena
+  for each number in numbers do
+    try
+      numInt := stoll(number)
+      if numInt < 0 then
+        errorMessages.push_back(number + ": INVALID INPUT")
+      else
+        validNumbers.push_back(numInt)
+    catch exception as e do
+      errorMessages.push_back(number + ": INVALID INPUT")
+  return {validNumbers, errorMessages}
+end
+
+// Generar HTML para resultados de factorización
+procedure generateFactorizationHTML(factResults: array of pair<int64_t, array of
+  pair<int64_t, int>>) returns cadena do
+
+  result := ""
+  for each res in factResults do
+    result += "<div class=\"number\">" + to_string(res.first) + " = "
+    if res.second.empty() || res.first <= 1 then
+      result += "NA"
+    else
+      first := true
+      for each factor in res.second do
+        if not first then result += " "
+        result += to_string(factor.first)
+        if factor.second > 1 then result += "<sup>" + to_string(factor.second) + "</sup>"
+        first := false
+    result += "</div><br>"
+  return result
+end
+
+// Servir los resultados de factorización
+procedure serveFactorization(httpRequest: HttpRequest, httpResponse: 
+  HttpResponse) returns bool do
+
+  numbers := extractNumbers(httpRequest, httpResponse)
+  validNumbers, errorMessages := processNumbers(numbers)
+
+  // Realizar factorización de todos los números válidos
+  prime := nuevo PrimeFactSolver
+  factResults := prime.factorize_vector(validNumbers)
+
+  // Configurar los encabezados y el título de la página de respuesta
+  title := "Prime Factorization Results"
+  httpResponse.setHeader("Server", "AttoServer v1.0")
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+  httpResponse.body() = htmlCode;
+
+  // Generar y agregar HTML de resultados de factorización
+  httpResponse.body() << generateFactorizationHTML(factResults)
+
+  // Imprimir mensajes de error
+  for each errorMessage in errorMessages do
+    httpResponse.body() << "<div class=\"number\">" << errorMessage << "</div><br>"
+
+  // Agregar un enlace para intentar otra factorización
+  httpResponse.body() = htmlCode;
+
+  return httpResponse.send()
+end
+
+// Manejar solicitudes inválidas
+procedure serveInvalidRequest(httpResponse: HttpResponse) returns bool do
+  title := "Invalid request"
+  httpResponse.setHeader("Server", "AttoServer v1.1")
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+  httpResponse.body() = htmlCode;
+  return httpResponse.send()
+end

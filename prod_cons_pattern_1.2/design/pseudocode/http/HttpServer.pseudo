@@ -1,0 +1,121 @@
+
+procedure HttpServer()
+
+procedure ~HttpServer() do
+  // Eliminar los manejadores de conexión
+  for index from 0 to connectionCount - 1 do
+    eliminar this.connections[index]
+end
+
+procedure getInstance() returns HttpServer do
+  static httpServer := nuevo HttpServer
+  return httpServer
+end
+
+procedure listenForever(port: cadena) do
+  llamar TcpServer.listenForever con port
+end
+
+procedure chainWebApp(application: HttpApp*) do
+  assert(application)
+  agregar application a this.applications
+end
+
+procedure run(argc: entero, argv: array de cadena) returns entero do
+  stopApps := FALSE
+  try
+    if this.analyzeArguments(argc, argv) then
+      // Iniciar el servicio de registro
+      llamar Log.getInstance().start()
+
+      // Iniciar todas las aplicaciones web
+      this.startApps()
+      stopApps := TRUE
+
+      // Reservar memoria para el vector de manejadores de conexión antes de 
+      // instanciarlos
+      this.applications.reserve(this.connectionCount)
+
+      for index from 0 to this.connectionCount - 1 do
+        // Crear instancias de HttpConnectionHandler
+        // Establecer la consumingQueue de cada manejador de conexión
+        agregar nuevo HttpConnectionHandler(&this.applications, 
+          &this.consumingQueue) a this.connections
+        
+        // Inicializar todos los hilos
+        this.connections[index].startThread()
+      llamar this.listenForConnections con this.port
+      address := this.getNetworkAddress()
+      llamar Log.append con Log.INFO, "webserver", "Listening on " + 
+      address.getIP() + " port " + convertir a cadena(address.getPort())
+
+      // Aceptar todas las conexiones de clientes
+      this.acceptAllConnections()
+  catch (error: runtime_error) do
+    print "error: " + error.what()
+  end
+
+  // Finalizar deteniendo condiciones de socket
+  this.finalServer()
+  if stopApps then
+    this.stopApps()
+  end
+
+  // Detener el servicio de registro
+  llamar Log.getInstance().stop()
+  return EXIT_SUCCESS
+end
+
+procedure startApps() do
+  for index from 0 to this.applications.size() - 1 do
+    this.applications[index].start()
+end
+
+procedure stopApps() do
+  // Detener aplicaciones web
+  for index from 0 to this.applications.size() - 1 do
+    this.applications[index].stop()
+end
+
+procedure stop() do
+  // Dejar de escuchar solicitudes de conexión de clientes entrantes
+  this.stopListening()
+end
+
+procedure analyzeArguments(argc: entero, argv: array de cadena) returns bool do
+  // Recorrer todos los argumentos
+  for index from 1 to argc - 1 do
+    argument := argv[index]
+    if encontrar "help" en argument then
+      print usage
+      return FALSE
+  end
+
+  if argc == 2 then
+    this.port := argv[1]
+
+  if argc == 3 then
+    this.port := argv[1]
+    this.connectionCount := convertir a entero(argv[2])
+  else
+    this.connectionCount := std::thread.hardware_concurrency()
+
+  return TRUE
+end
+
+procedure handleClientConnection(client: Socket) do
+  // Encolar sockets
+  this.consumingQueue.enqueue(client)
+end
+
+// Método para finalizar el servidor
+procedure finalServer() do
+  // Hasta el número de sockets enviados por HttpServer
+  for index from 0 to this.connectionCount - 1 do
+    this.consumingQueue.enqueue(nuevo Socket())
+
+  for index from 0 to this.connectionCount - 1 do
+    // Esperar a que los hilos de socket terminen
+    this.connections[index].waitToFinish()
+  print "All Threads close ..."
+end

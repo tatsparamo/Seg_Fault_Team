@@ -1,0 +1,142 @@
+procedure GoldWebApp()
+procedure ~GoldWebApp()
+procedure start()
+procedure stop()
+
+procedure handleHttpRequest(httpRequest: HttpRequest, httpResponse: 
+  HttpResponse) returns bool do
+
+  // Si se solicitó la página de inicio
+  if httpRequest.getMethod() = "GET" y httpRequest.getURI() = "/gold" then
+    return this.serveHomepage(httpRequest, httpResponse)
+  // Si la solicitud comienza con "gold/" es para esta aplicación web
+  if httpRequest.getURI().rfind("/gold/gold", 0) = 0 then
+    return this.serveGoldbach(httpRequest, httpResponse)
+  // Solicitud no reconocida
+  return FALSE
+end
+
+procedure serveHomepage(httpRequest: HttpRequest, httpResponse: HttpResponse) 
+  returns bool do
+  (void)httpRequest
+
+  // Establecer metadatos de la respuesta HTTP (encabezados)
+  httpResponse.setHeader("Server", "AttoServer v1.1")
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+
+  // Construir el cuerpo de la respuesta
+  title := "Goldbach Sums"
+  httpResponse.body() = htmlCode;
+
+  // Enviar la respuesta al cliente (user agent)
+  return httpResponse.send()
+end
+
+procedure goldDecodeURL(url: cadena) returns cadena do
+  result := ""
+  char ch
+  i := 0
+  ii := 0
+  while i < url.length() do
+    if int(url[i]) = 37 then
+      sscanf(url.substr(i + 1, 2).c_str(), "%x", &ii)
+      ch := static_cast<char>(ii)
+      result += ch
+      i := i + 2
+    else if url[i] = '+' then
+      result += ' '
+    else
+      result += url[i]
+    i := i + 1
+  return result
+end
+
+procedure goldExtractNumbers(httpRequest: HttpRequest, httpResponse: 
+  HttpResponse) returns cadena do
+
+  matches := array vacío de cadena
+  decodedNumbers := ""
+  // Regex para extraer números después de "numbers="
+  inQuery := regex("^/gold/gold\\?numbers=(.*)$")  
+  if regex_search(httpRequest.getURI(), matches, inQuery) then
+    // Decodificar la cadena de números codificada en URL
+    encodedNumbers := matches[1]
+    decodedNumbers := goldDecodeURL(encodedNumbers)
+  else
+    // Manejar solicitudes inválidas
+    serveGoldInvalidRequest(httpResponse)
+  return decodedNumbers
+end
+
+procedure calculateGoldbach(numbers: array de int64_t) returns array de array 
+  de int64_t do
+    
+  goldbachResults := array vacío de array de int64_t
+  goldbachResults := this.goldbachObj.calculateSums(numbers)
+  return goldbachResults
+end
+
+procedure printGoldbach(goldbachResults: array de array de int64_t, numbers: 
+  array de int64_t, httpResponse: HttpResponse) do
+
+  number := 0
+
+  // Configurar encabezados de respuesta HTTP
+  title := "Goldbach Conjecture Results"
+  httpResponse.setHeader("Server", "AttoServer v1.0")
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+  httpResponse.body() = htmlCode;
+
+  for i from 0 to goldbachResults.size() - 1 do
+    number := numbers[i]
+    // Manejar números ≤ 5 con salida "NA"
+    if std::abs(number) <= 5 then
+      httpResponse.body() << "<p>" << number << ": NA</p>\n"
+    else
+      count := if number % 2 = 0 then goldbachResults[i].size() / 2 else 
+        goldbachResults[i].size() / 3
+
+      httpResponse.body() << "<p>" << number << ": " << count << " sums"
+      if number < 0 && no goldbachResults[i].empty() then
+        // Imprimir sumas solo para números negativos
+        httpResponse.body() << ": "
+        for j from 0 to goldbachResults[i].size() - 1 do
+          httpResponse.body() << goldbachResults[i][j]
+          if (number % 2 = 0 && j % 2 = 1) || (number % 2 != 0 && j % 3 = 2) then
+            if j + 1 < goldbachResults[i].size() then
+              httpResponse.body() << ", "
+          else
+            httpResponse.body() << " + "
+      httpResponse.body() << "</p>\n"
+
+  // Enlace de vuelta a la página principal de Goldbach
+  httpResponse.body() = htmlCode;
+end
+
+procedure serveGoldbach(httpRequest: HttpRequest, httpResponse: HttpResponse) 
+  returns bool do
+
+  numbers := array vacío de int64_t
+  numbersAbs := array vacío de int64_t
+  numStr := ""
+  decodedNumbers := goldExtractNumbers(httpRequest, httpResponse)
+  iss := istringstream(decodedNumbers)
+
+  while getline(iss, numStr, ',') do
+    numInt := stoll(numStr)
+    numbers.push_back(numInt)
+    numbersAbs.push_back(std::abs(numInt))
+
+  goldbachResults := calculateGoldbach(numbersAbs)
+  printGoldbach(goldbachResults, numbers, httpResponse)
+
+  return httpResponse.send()
+end
+
+procedure serveGoldInvalidRequest(httpResponse: HttpResponse) returns bool do
+  title := "Invalid request"
+  httpResponse.setHeader("Server", "AttoServer v1.1")
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+  httpResponse.body() = htmlCode;
+  return httpResponse.send()
+end

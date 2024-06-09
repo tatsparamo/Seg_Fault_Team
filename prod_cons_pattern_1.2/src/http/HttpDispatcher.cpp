@@ -12,6 +12,6 @@
   std:: string uri = data.httpRequest.getURI();
   // TODO un split de /fact/fact/
 
-  std::string key = uri.substr(1, 9);
+  std::string key = uri.substr(1, 5);
   return key;
 }

@@ -1,24 +1,24 @@
-  #include "FactAnaUri.hpp"
+#include "FactAnaUri.hpp"
   
-  int FactAnaUri::run() {
+int FactAnaUri::run() {
+  this->consumeForever();
+  return 0;
+}
 
-  }
- void FactAnaUri::consume(reqRes_t client) {
+void FactAnaUri::consume(reqRes_t data) {
   // If the home page was requested
-  // fact/fact si da error
-  if (client.httpRequest.getMethod() == "GET" 
-    && client.httpRequest.getURI() == "/fact") {
-    this->serveHomepage(client.httpRequest, client.httpResponse);
+  if (data.httpRequest.getMethod() == "GET" 
+    && data.httpRequest.getURI() == "/fact/fact") {
+    this->serveHomepage(data.httpRequest, data.httpResponse);
   }
 
   // If the request starts with "fact/" it's for this web app
-  // if (client.httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
+  // if (data.httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
   //   return this->serveFactorization(httpRequest, httpResponse);
   // }
 }
 
-
-  bool FactAnaUri::serveHomepage(HttpRequest& httpRequest,
+bool FactAnaUri::serveHomepage(HttpRequest& httpRequest,
                                HttpResponse& httpResponse) {
   (void)httpRequest;  // Evitar advertencia de parámetro no utilizado
 

@@ -14,7 +14,7 @@
 #include <string>
 #include <utility>
 #include "HttpApp.hpp"
-#include "FactAnaUri.cpp"
+#include "FactAnaUri.hpp"
 #include "PrimeFactSolver.hpp"
 
 /**

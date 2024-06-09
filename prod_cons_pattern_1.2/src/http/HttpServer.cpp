@@ -71,8 +71,7 @@ int HttpServer::run(int argc, char* argv[]) {
       for (size_t i = 0; i< this->numHandlers; i++) {
         this->connections[i]->setConsumingQueue(this->socketQueue);
         // TODO: setear cola de produccion
-        this->connections[i]->
-          setProducingQueue(this->dispatcher->getConsumingQueue());
+        this->connections[i]->setProducingQueue(this->dispatcher->getConsumingQueue());
       }
       // TODO: setear cola del dispatcher
       for (size_t i = 0; i< this->applications.size(); i++) {
@@ -92,17 +91,18 @@ int HttpServer::run(int argc, char* argv[]) {
 
       // Reserve memory for the connection handler vector before
       // instantiating them
-      this->applications.reserve(this->connectionCount);
+      // this->applications.reserve(this->connectionCount);
 
-      for (int index = 0; index < this->connectionCount; index++) {
-        // Creating instances of ConnectionHandler
-        // Set the consumingQueue of each connection handler
-        this->connections.push_back(new HttpConnectionHandler(
-            &this->applications, &this->consumingQueue));
+      // for (int index = 0; index < this->connectionCount; index++) {
+      //   // Creating instances of ConnectionHandler
+      //   // Set the consumingQueue of each connection handler
+      //   this->connections.push_back(new HttpConnectionHandler(
+      //       &this->applications, &this->consumingQueue));
 
-        // Initialize all threads
-        this->connections[index]->startThread();
-      }
+      //   // Initialize all threads
+      //   this->connections[index]->startThread();
+      // }
+
       // Start waiting for connections
       this->listenForConnections(this->port);
       const NetworkAddress& address = this->getNetworkAddress();

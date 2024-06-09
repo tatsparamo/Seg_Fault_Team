@@ -32,7 +32,7 @@ void FactWebApp::start() {
   this->anaUri->createOwnQueue();
   
   //  Solvers
-  // SOLVERS PUEDE SER CANTIDAD DE CPUS
+  // SOLVERS PUEDE SER CANTIDAD DE CPUS esto solo simula los cpus por ahora 
   this->solvers.resize(6);
   for (size_t i = 0 ; i < 6; i++){
     this->solvers[i] = new FactSolver();
@@ -46,10 +46,10 @@ void FactWebApp::start() {
 
 
   // TODO instanciar Ordenador
-  this->ordenador = new FactOrdenador();
-    for (size_t i = 0 ; i < 6; i++){
-   //this->ordenador->consume()
-  }
+  // this->ordenador = new FactOrdenador();
+  //   for (size_t i = 0 ; i < 6; i++){
+  //  //this->ordenador->consume()
+  // }
 
   // TODO instanciar CreadorHtml
 
@@ -57,6 +57,11 @@ void FactWebApp::start() {
   this->anaUri->setProducingQueue(this->solvers[0]->getConsumingQueue());
 
   // TODO definir cominicacion Solvers
+
+  for (size_t i = 0 ; i < 6; i++){
+    this->solvers[i]->setConsumingQueue(this->anaUri->getProducingQueue());
+  }
+
   // TODO definir cominicacion Ordenador
   // TODO definir cominicacion CreadorHtml
 
@@ -71,7 +76,7 @@ void FactWebApp::start() {
 }
 
 void FactWebApp::stop() {
-  // TODO(Andres): Stop producers, consumers, assemblers...
+  // TODO: Stop producers, consumers, assemblers...
 }
 
 bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,

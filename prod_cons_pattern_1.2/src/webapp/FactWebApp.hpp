@@ -30,7 +30,7 @@ class FactWebApp : public HttpApp {
 
   FactAnaUri* anaUri;
   std::vector<FactSolver*> solvers;
-  FactOrdenador * ordenador;
+  //FactOrdenador * ordenador;
   /// Constructor
   FactWebApp();
   /// Destructor

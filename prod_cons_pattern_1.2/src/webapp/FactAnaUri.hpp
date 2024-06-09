@@ -21,7 +21,7 @@
  * from the Assembler class and overrides methods to run the application, 
  * consume requests, serve the homepage, and perform factorization analysis.
  */
-class FactAnaUri: public Assembler<reqRes_t, Data_t> {
+class FactAnaUri: public Assembler<reqRes_t, DataforQueue_t> {
 
  public:
   /**
@@ -59,8 +59,8 @@ class FactAnaUri: public Assembler<reqRes_t, Data_t> {
 
 
   void analizeUris(HttpRequest& httpRequest, HttpResponse& httpResponse);
-
-
+std::string decodeURL(const std::string& url) ;
+std::vector<int64_t> extractNumbers(HttpRequest& httpRequest, HttpResponse& httpResponse) ;
 };
 
 #endif  // FACTANAURI_H

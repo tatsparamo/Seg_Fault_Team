@@ -3,7 +3,7 @@
 #ifndef FACTSOLVER_H
 #define FACTSOLVER_H
 
-// #include "Socket.hpp"
+#include "Socket.hpp"
 #include "Queue.hpp"
 #include "HttpResponse.hpp"
 #include "HttpRequest.hpp"
@@ -31,29 +31,39 @@ typedef struct Data{
     }
 } Data_t;
 
-typedef struct DataforQueue{
-  std::vector<std::int64_t> sumsArray; //sumas
+typedef struct DataforQueue {
+  std::vector<int64_t> sumsArray; // sumas
   std::string inputString;
-  std::int64_t number = 0; //number
-  std::int64_t index = 0; // indice
-  std::int64_t id = 0; //id
-  std::int64_t totalNums = 0; //total
-  bool valid = 0;
-  HttpResponse HttpResponse; //httpresponse
+  int64_t number = 0; // number
+  int64_t index = 0; // índice
+  int64_t id = 0; // id
+  int64_t totalNums = 0; // total
+  bool valid = false;
+  HttpResponse httpResponse; // httpresponse
+  HttpRequest httpRequest;
 
-  int operator==(const DataforQueue& other) const {
-    return totalNums == other.totalNums && index == other.index;
+public:
+  /// @brief Constructor por defecto
+  DataforQueue() 
+    : number(0), id(0), httpResponse(HttpResponse(Socket())), httpRequest(HttpRequest(Socket())) {}
+
+  /// @brief Constructor con parámetros
+  DataforQueue(int64_t number, int64_t id, 
+               HttpResponse response = HttpResponse(Socket()), 
+               HttpRequest request = HttpRequest(Socket()))
+    : number(number), id(id), httpResponse(response), httpRequest(request) {}
+
+  bool operator==(const DataforQueue& other) const {
+    return id == other.id;
   }
-
 } DataforQueue_t;
 
-
 // CONSUMER/ ASSEMBLER
-class FactSolver: public Consumer< Data_t> {
+class FactSolver: public Consumer< DataforQueue_t> {
 
  public:
   int run() override;
-  void consume(Data_t data) override;
+  void consume(DataforQueue_t data) override;
   bool serveFactorization(HttpRequest& httpRequest, HttpResponse& httpResponse);
 
   bool serveInvalidRequest(HttpResponse& httpResponse);
@@ -68,6 +78,8 @@ class FactSolver: public Consumer< Data_t> {
   std::string generateFactorizationHTML(
     const std::vector<std::pair<int64_t,
       std::vector<std::pair<int64_t, int>>>>& factResults);
+
+  
 };
 
 #endif  // FACTSOLVER_H

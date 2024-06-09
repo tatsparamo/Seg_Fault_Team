@@ -10,8 +10,6 @@
 #include "FactAnaUri.hpp"
 #include "PrimeFactSolver.hpp"
 
-
-
 int FactAnaUri::run() {
   this->consumeForever();
   return 0;
@@ -80,15 +78,70 @@ bool FactAnaUri::serveHomepage(HttpRequest& httpRequest
   return httpResponse.send();
 }
 
-
-
-
 void FactAnaUri::analizeUris(HttpRequest& httpRequest
  , HttpResponse& httpResponse){
   // TODO borrar
   std::cout << "FACT_ANA_URI" << httpRequest.getURI() << std::endl;
   std::cout << "FACT_ANA_URI - analizando uris" << std::endl;
-  Data_t od = Data_t (httpRequest, httpResponse);
-  this->produce(od);
+  auto numbers = extractNumbers(httpRequest, httpResponse);
+  int64_t id = 0; 
+  for(const auto& number : numbers){
+    DataforQueue_t od = DataforQueue_t(numbers[number], id, httpResponse, httpRequest);
+    this->produce(od);
+    id++;
+  }
+  
+  
+  // Data_t od = Data_t (httpRequest, httpResponse);
+  // this->produce(od);
 }
 
+std::vector<int64_t> FactAnaUri::extractNumbers(HttpRequest& httpRequest, HttpResponse& httpResponse) {
+  std::smatch matches;
+  std::vector<int64_t> decodedNumbers;
+  std::regex inQuery("^/fact/fact(/|\\?numbers=)(.*)$");  // Regex to extract numbers after "numbers="
+  
+  if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
+    // Decode the URL-encoded numbers string
+    std::string encodedNumbers = matches[2];
+    std::string decodedString = decodeURL(encodedNumbers);
+    std::istringstream iss(decodedString);
+    std::string number;
+    
+    while (std::getline(iss, number, ',')) {
+      try {
+        int64_t numInt = std::stoll(number);
+        decodedNumbers.push_back(numInt);
+      } catch (const std::exception& e) {
+        // Handle conversion error if necessary
+        std::cerr << number << ": INVALID INPUT" << std::endl;
+      }
+    }
+  } else {
+    // Handle invalid requests
+    // serveInvalidRequest(httpResponse);
+  }
+  
+  return decodedNumbers;
+}
+
+std::string FactAnaUri::decodeURL(const std::string& url) {
+  std::string result;
+  char ch;
+  std::string::size_type i;
+  unsigned int ii;
+  for (i = 0; i < url.length(); i++) {
+    if (static_cast<int>(url[i]) == 37) {  // Using static_cast<int> casting
+      sscanf(url.substr(i + 1, 2).c_str(), "%x", &ii);
+      ch = static_cast<char>(ii);
+      result += ch;
+      i = i + 2;
+    } else if (url[i] == '+') {
+      result += ' ';
+    } else {
+      result += url[i];
+    }
+  }
+  return result;
+  
+}

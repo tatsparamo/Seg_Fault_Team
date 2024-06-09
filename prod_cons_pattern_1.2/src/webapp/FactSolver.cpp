@@ -11,11 +11,33 @@
 #include "PrimeFactSolver.hpp"
 
 int FactSolver::run() {
-  consumeForever();
+  //consumeForever();
+  // const DataforQueue_t& data = this->consumingQueue->dequeue();
+  // this->consume(data);
+  // return 0
+
+
+
+
+  while (true) {
+    const DataforQueue_t& data = this->consumingQueue->dequeue();
+
+    if (data == this->stopCondition) {
+      break;
+    }
+    
+
+    this->consume(data);
+    // para poner la condiciond eparada en la cola de otrs hilos
+    this->consumingQueue->enqueue(this->stopCondition);
+  }
+
   return 0;
+  
+
 }
 
-void FactSolver::consume(Data_t data) {
+void FactSolver::consume(DataforQueue_t data) {
   // If the request starts with "fact/" it's for this web app
   std::cout << "FACT_SOLVER"<< data.httpRequest.getURI() << std::endl;
 
@@ -34,6 +56,9 @@ std::pair<std::vector<int64_t>, std::vector<std::string>>
       if (numInt < 0) {
         errorMessages.push_back(number + ": INVALID INPUT");
       } else {
+        // int64_t auxid = std::stoll(number);  // para agregar los numeros
+        // DataforQueue_t consumer(numInt, auxid);
+
         validNumbers.push_back(numInt);
       }
     } catch (std::exception& e) {
@@ -42,6 +67,8 @@ std::pair<std::vector<int64_t>, std::vector<std::string>>
   }
   return {validNumbers, errorMessages};
 }
+
+
 
 std::string FactSolver::generateFactorizationHTML(
     const std::vector<std::pair<int64_t,
@@ -70,7 +97,6 @@ std::string FactSolver::generateFactorizationHTML(
 bool FactSolver::serveFactorization(HttpRequest& httpRequest
  , HttpResponse& httpResponse){
 
-  
   auto numbers = extractNumbers(httpRequest, httpResponse);
   auto [validNumbers, errorMessages] = processNumbers(numbers);
 
@@ -80,6 +106,8 @@ bool FactSolver::serveFactorization(HttpRequest& httpRequest
 
   // Set up the headers and title of the response page
   // TODO: despues del mas borrar
+
+   std::cout << "FACT_SOLVER_analize"<< httpRequest.getURI() << std::endl;
   std::string title = "Prime Factorization Results" + httpRequest.getURI();
   
   httpResponse.setHeader("Server", "AttoServer v1.0");

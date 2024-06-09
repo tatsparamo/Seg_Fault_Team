@@ -27,6 +27,7 @@ class FactWebApp : public HttpApp {
  public:
 
   FactAnaUri* anaUri;
+  //std::vector<FactSolver>
   /// Constructor
   FactWebApp();
   /// Destructor
@@ -116,6 +117,7 @@ class FactWebApp : public HttpApp {
    */
   std::string generateFactorizationHTML(const std::vector<std::pair<int64_t,
     std::vector<std::pair<int64_t, int>>>>& factResults);
+
 };
 
 #endif  // FACTWEBAPP_HPP

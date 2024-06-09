@@ -67,6 +67,7 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
   return false;
 }
 
+
 // Method that serves the homepage
 bool FactWebApp::serveHomepage(HttpRequest& httpRequest,
                                HttpResponse& httpResponse) {
@@ -114,6 +115,9 @@ bool FactWebApp::serveHomepage(HttpRequest& httpRequest,
                       << "</html>\n";
 
   return httpResponse.send();
+  
+  
+  // return this->anaUri->serveHomepage(httpRequest, httpResponse);
 }
 
 // Decode URL
@@ -259,6 +263,7 @@ bool FactWebApp::serveFactorization(HttpRequest& httpRequest,
                       << "</html>\n";
 
   return httpResponse.send();
+  // return this->anaUri->serveFactorization(httpRequest, httpResponse);
 }
 
 // Handle invalid requests
@@ -285,4 +290,5 @@ bool FactWebApp::serveInvalidRequest(HttpResponse& httpResponse) {
                       << "  <hr><p><a href=\"/\">Back</a></p>\n"
                       << "</html>\n";
   return httpResponse.send();
+  // return this->anaUri->serveInvalidRequest(httpResponse);
 }

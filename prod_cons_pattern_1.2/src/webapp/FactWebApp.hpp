@@ -15,7 +15,9 @@
 #include <utility>
 #include "HttpApp.hpp"
 #include "FactAnaUri.hpp"
+#include "FactSolver.hpp"
 #include "PrimeFactSolver.hpp"
+#include "FactOrdenador.hpp"
 
 /**
  * @brief A web application that calculates prime factors
@@ -27,7 +29,8 @@ class FactWebApp : public HttpApp {
  public:
 
   FactAnaUri* anaUri;
-  //std::vector<FactSolver>
+  std::vector<FactSolver*> solvers;
+  FactOrdenador * ordenador;
   /// Constructor
   FactWebApp();
   /// Destructor

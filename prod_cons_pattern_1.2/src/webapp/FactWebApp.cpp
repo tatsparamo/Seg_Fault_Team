@@ -31,11 +31,31 @@ void FactWebApp::start() {
   this->anaUri = new FactAnaUri();
   this->anaUri->createOwnQueue();
   
-  // TODO instanciar Solvers
+  //  Solvers
+  // SOLVERS PUEDE SER CANTIDAD DE CPUS
+  this->solvers.resize(6);
+  for (size_t i = 0 ; i < 6; i++){
+    this->solvers[i] = new FactSolver();
+    if (i == 0) {
+      this->solvers[i]->createOwnQueue();
+    } else {
+      this->solvers[i]->setConsumingQueue(
+        this->solvers[0]->getConsumingQueue());
+    }
+  }
+
+
   // TODO instanciar Ordenador
+  this->ordenador = new FactOrdenador();
+    for (size_t i = 0 ; i < 6; i++){
+   //this->ordenador->consume()
+  }
+
   // TODO instanciar CreadorHtml
 
-  // TODO definir cominicacion Analizador URI
+  // cominicacion Analizador URI
+  this->anaUri->setProducingQueue(this->solvers[0]->getConsumingQueue());
+
   // TODO definir cominicacion Solvers
   // TODO definir cominicacion Ordenador
   // TODO definir cominicacion CreadorHtml
@@ -44,6 +64,9 @@ void FactWebApp::start() {
   this->entranceQueue = this->anaUri->getConsumingQueue();
   //TODO: iniciar los hilos 
   this->anaUri->startThread();
+  for (size_t i = 0 ; i < 6; i++){
+    this->solvers[i]->startThread();
+  }
 
 }
 

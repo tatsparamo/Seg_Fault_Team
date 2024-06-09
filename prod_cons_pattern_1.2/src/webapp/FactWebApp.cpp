@@ -43,6 +43,7 @@ void FactWebApp::start() {
   // TODO definir cola de entrada
   this->entranceQueue = this->anaUri->getConsumingQueue();
   //TODO: iniciar los hilos 
+  this->anaUri->startThread();
 
 }
 

@@ -8,7 +8,7 @@ int FactAnaUri::run() {
 void FactAnaUri::consume(reqRes_t data) {
   // If the home page was requested
   if (data.httpRequest.getMethod() == "GET" 
-    && data.httpRequest.getURI() == "/fact/fact") {
+    && data.httpRequest.getURI() == "/fact") {
     this->serveHomepage(data.httpRequest, data.httpResponse);
   }
 

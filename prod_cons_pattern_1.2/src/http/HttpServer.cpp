@@ -60,7 +60,7 @@ int HttpServer::run(int argc, char* argv[]) {
       // crear instancias
       this->connections.resize(this->numHandlers);
 
-      for (size_t i = 0; i< this->numHandlers; i++) {
+      for (size_t i = 0; i < this->numHandlers; i++) {
         this->connections[i] = new HttpConnectionHandler();
       }
 
@@ -68,13 +68,14 @@ int HttpServer::run(int argc, char* argv[]) {
       this->dispatcher = new HttpDispatcher();
       this->dispatcher->createOwnQueue();
       
-      for (size_t i = 0; i< this->numHandlers; i++) {
+      for (size_t i = 0; i < this->numHandlers; i++) {
         this->connections[i]->setConsumingQueue(this->socketQueue);
         // TODO: setear cola de produccion
-        this->connections[i]->setProducingQueue(this->dispatcher->getConsumingQueue());
+        this->connections[i]->setProducingQueue(
+          this->dispatcher->getConsumingQueue());
       }
       // TODO: setear cola del dispatcher
-      for (size_t i = 0; i< this->applications.size(); i++) {
+      for (size_t i = 0; i < this->applications.size(); i++) {
         // registrar colas de apps
         this->dispatcher->registerRedirect(this->applications[i]->key
           , this->applications[i]->entranceQueue);
@@ -168,25 +169,26 @@ bool HttpServer::analyzeArguments(int argc, char* argv[]) {
 
   if (argc == 3) {
     this->port = argv[1];
-    this->connectionCount = std::stoi(argv[2]);
+    this->numHandlers = std::stoi(argv[2]);
   } else {
-    this->connectionCount = std::thread::hardware_concurrency();
+    this->numHandlers = std::thread::hardware_concurrency();
   }
 
   return true;
 }
 
-void inline HttpServer::handleClientConnection(Socket& client) {
+void HttpServer::handleClientConnection(Socket& client) {
   // Enqueue sockets
-  this->consumingQueue.enqueue(client);
+  //this->consumingQueue.enqueue(client);
+  this->socketQueue->enqueue(client);
 }
 
 // Method to finalize the server
 void HttpServer::finalServer() {
   // Until the number of sockets sent by HttpServer
-  for (int index = 0; index < this->connectionCount; ++index) {
-    this->consumingQueue.enqueue(Socket());
-  }
+  // for (int index = 0; index < this->connectionCount; ++index) {
+  //   this->socketQueue.enqueue(Socket());
+  // }
 
   for (int index = 0; index < this->connectionCount; ++index) {
     // Wait for socket threads to finish

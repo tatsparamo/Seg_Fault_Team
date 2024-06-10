@@ -32,8 +32,8 @@ typedef struct Data{
 } Data_t;
 
 typedef struct DataforQueue {
-  std::vector<int64_t> sumsArray; // sumas
-  std::string inputString;
+  std::vector<std::pair<int64_t, int>> sumsArray; // sumas
+  //std::string inputString;
   int64_t number = 0; // number
   int64_t index = 0; // índice
   int64_t id = 0; // id
@@ -54,23 +54,25 @@ public:
     : number(number), id(id), httpResponse(response), httpRequest(request) {}
 
   bool operator==(const DataforQueue& other) const {
-    return id == other.id;
+      return sumsArray == other.sumsArray &&
+              number == other.number &&
+              index == other.index &&
+              id == other.id &&
+              totalNums == other.totalNums &&
+              valid == other.valid &&
+              httpResponse == other.httpResponse &&
+              httpRequest == other.httpRequest;
   }
-} DataforQueue_t;
+} DataforQueue_fact;
 
 // CONSUMER/ ASSEMBLER
-class FactSolver: public Consumer< DataforQueue_t> {
+class FactSolver: public Assembler< DataforQueue_fact, DataforQueue_fact> {
 
  public:
   int run() override;
-  void consume(DataforQueue_t data) override;
-  bool serveFactorization(HttpRequest& httpRequest, HttpResponse& httpResponse);
-
-  bool serveInvalidRequest(HttpResponse& httpResponse);
-  std::vector<std::string> extractNumbers(HttpRequest& httpRequest,
-    HttpResponse& httpResponse);
-  
-  std::string decodeURL(const std::string& url);
+  void consume(DataforQueue_fact data) override;
+  bool serveFactorization(HttpRequest& httpRequest, HttpResponse& httpResponse
+  ,DataforQueue_fact data);
 
   std::pair<std::vector<int64_t>, std::vector<std::string>> 
   processNumbers(const std::vector<std::string>& numbers);
@@ -79,6 +81,7 @@ class FactSolver: public Consumer< DataforQueue_t> {
     const std::vector<std::pair<int64_t,
       std::vector<std::pair<int64_t, int>>>>& factResults);
 
+void generateResults(DataforQueue_fact& data);
   
 };
 

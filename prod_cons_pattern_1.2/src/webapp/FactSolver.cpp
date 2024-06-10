@@ -11,38 +11,19 @@
 #include "PrimeFactSolver.hpp"
 
 int FactSolver::run() {
-  //consumeForever();
-  // const DataforQueue_t& data = this->consumingQueue->dequeue();
-  // this->consume(data);
-  // return 0
-
-
-
-
-  while (true) {
-    const DataforQueue_t& data = this->consumingQueue->dequeue();
-
-    if (data == this->stopCondition) {
-      break;
-    }
-    
-
-    this->consume(data);
-    // para poner la condiciond eparada en la cola de otrs hilos
-    this->consumingQueue->enqueue(this->stopCondition);
-  }
-
+  consumeForever();
   return 0;
-  
-
 }
 
-void FactSolver::consume(DataforQueue_t data) {
+void FactSolver::consume(DataforQueue_fact data) {
   // If the request starts with "fact/" it's for this web app
   std::cout << "FACT_SOLVER"<< data.httpRequest.getURI() << std::endl;
 
   if (data.httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
-    this->serveFactorization(data.httpRequest, data.httpResponse);
+    this->serveFactorization(data.httpRequest, data.httpResponse, data);
+    if(data.valid) {
+      this->generateResults(data);
+    }
   }
 }
 
@@ -57,7 +38,7 @@ std::pair<std::vector<int64_t>, std::vector<std::string>>
         errorMessages.push_back(number + ": INVALID INPUT");
       } else {
         // int64_t auxid = std::stoll(number);  // para agregar los numeros
-        // DataforQueue_t consumer(numInt, auxid);
+        // DataforQueue_fact consumer(numInt, auxid);
 
         validNumbers.push_back(numInt);
       }
@@ -67,7 +48,6 @@ std::pair<std::vector<int64_t>, std::vector<std::string>>
   }
   return {validNumbers, errorMessages};
 }
-
 
 
 std::string FactSolver::generateFactorizationHTML(
@@ -95,14 +75,14 @@ std::string FactSolver::generateFactorizationHTML(
 }
 
 bool FactSolver::serveFactorization(HttpRequest& httpRequest
- , HttpResponse& httpResponse){
+ , HttpResponse& httpResponse, DataforQueue_fact data){
 
-  auto numbers = extractNumbers(httpRequest, httpResponse);
-  auto [validNumbers, errorMessages] = processNumbers(numbers);
+  // auto numbers = extractNumbers(httpRequest, httpResponse);
+  // auto [validNumbers, errorMessages] = processNumbers(numbers);
 
   // Perform factorization of all valid numbers
-  PrimeFactSolver prime;
-  auto factResults = prime.factorize_vector(validNumbers);
+  // PrimeFactSolver prime;
+  // auto factResults = prime.factorize_vector(validNumbers);
 
   // Set up the headers and title of the response page
   // TODO: despues del mas borrar
@@ -137,87 +117,32 @@ bool FactSolver::serveFactorization(HttpRequest& httpRequest
                       << "  <h1>" << title << "</h1>\n";
 
   // Generate and append factorization results HTML
-  httpResponse.body() << generateFactorizationHTML(factResults);
+  // httpResponse.body() << generateFactorizationHTML(factResults);
 
-  // Print error messages
-  for (const auto& errorMessage : errorMessages) {
-    httpResponse.body() << "<div class=\"number\">" << errorMessage
-                        << "</div><br>";
-  }
+  // // Print error messages
+  // for (const auto& errorMessage : errorMessages) {
+  //   httpResponse.body() << "<div class=\"number\">" << errorMessage
+  //                       << "</div><br>";
+  // }
 
-  // Add a link to try another factorization
-  httpResponse.body() << "  <a href=\"/fact\">Try another set of numbers</a>\n"
-                      << "  </body>\n"
-                      << "</html>\n";
+  // // Add a link to try another factorization
+  // httpResponse.body() << "  <a href=\"/fact\">Try another set of numbers</a>\n"
+  //                     << "  </body>\n"
+  //                     << "</html>\n";
 
   return httpResponse.send();
-}
 
-bool FactSolver::serveInvalidRequest(HttpResponse& httpResponse) {
-  std::string title = "Invalid request";
-  httpResponse.setHeader("Server", "AttoServer v1.1");
-  httpResponse.setHeader("Content-type", "text/html; charset=ascii");
-  httpResponse.body() << "<!DOCTYPE html>\n"
-                      << "<html lang=\"en\">\n"
-                      << "  <meta charset=\"ascii\"/>\n"
-                      << "  <title>" << title << "</title>\n"
-                      << "  <style>\n"
-                      << "    body { \n"
-                      << "      font-family: monospace;\n"
-                      << "      background-color: #121212;\n"
-                      << "      color: #FFFFFF;\n"
-                      << "    }\n"
-                      << "    .err { \n"
-                      << "      color: red;\n"
-                      << "    }\n"
-                      << "  </style>\n"
-                      << "  <h1 class=\"err\">" << title << "</h1>\n"
-                      << "  <p>Invalid request</p>\n"
-                      << "  <hr><p><a href=\"/\">Back</a></p>\n"
-                      << "</html>\n";
-  return httpResponse.send();
-}
-
-std::vector<std::string> FactSolver::extractNumbers(HttpRequest& httpRequest,
-                                                HttpResponse& httpResponse) {
-  std::smatch matches;
-  std::vector<std::string> decodedNumbers;
-  std::regex inQuery("^/fact/fact(/|\\?numbers=)(.*)$");  // Regex to extract
-                                                          // numbers after
-                                                          // "numbers="
-  if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
-    // Decode the URL-encoded numbers string
-    std::string encodedNumbers = matches[2];
-    std::string decodedString = decodeURL(encodedNumbers);
-    std::istringstream iss(decodedString);
-    std::string number;
-    while (std::getline(iss, number, ',')) {
-      decodedNumbers.push_back(number);
-    }
-  } else {
-    // Handle invalid requests
-    serveInvalidRequest(httpResponse);
-  }
-  return decodedNumbers;
-}
-
-std::string FactSolver::decodeURL(const std::string& url) {
-  std::string result;
-  char ch;
-  std::string::size_type i;
-  unsigned int ii;
-  for (i = 0; i < url.length(); i++) {
-    if (static_cast<int>(url[i]) == 37) {  // Using static_cast<int> casting
-      sscanf(url.substr(i + 1, 2).c_str(), "%x", &ii);
-      ch = static_cast<char>(ii);
-      result += ch;
-      i = i + 2;
-    } else if (url[i] == '+') {
-      result += ' ';
-    } else {
-      result += url[i];
-    }
-  }
-  return result;
+  // verifficar si el numero es valido
   
+  //return true; // temporal
+}
+
+
+void FactSolver::generateResults(DataforQueue_fact& data){
+  PrimeFactSolver prime;
+  DataforQueue_fact od;
+  // od==data;
+  data.sumsArray = prime.factorize(data.number);
+ 
+  this->produce(data);
 }

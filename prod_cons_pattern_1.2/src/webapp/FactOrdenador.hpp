@@ -1,50 +1,47 @@
-// // Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Isabella Rodriguez>
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Isabella Rodriguez>
 
-// #ifndef FACTORDENADOR_H
-// #define FACTORDENADOR_H
-
-
-// #include <map>
-// #include <vector>
-// #include <algorithm>
-// #include <cassert>
-
-// #include "Queue.hpp"
-// #include "HttpResponse.hpp"
-// #include "HttpRequest.hpp"
-// #include "Structs.hpp"
-// #include "Assembler.hpp"
-// #include "Consumer.hpp"
-// #include "FactSolver.hpp"
+#ifndef FACTORDENADOR_H
+#define FACTORDENADOR_H
 
 
+#include <map>
+#include <vector>
+#include <algorithm>
+#include <cassert>
 
-// class FactOrdenador : public Assembler<DataforQueue,
-//   std::vector<DataforQueue>> {
-//  public:
+#include "Queue.hpp"
+#include "HttpResponse.hpp"
+#include "HttpRequest.hpp"
+#include "Structs.hpp"
+#include "Assembler.hpp"
+#include "Consumer.hpp"
+#include "FactSolver.hpp"
 
-//   ///  Constructor
-//   FactOrdenador();
+class FactOrdenador : public Assembler<DataforQueue_fact,
+  std::vector<DataforQueue_fact>> {
+ public:
 
-//   ///  Destructor
-//   ~FactOrdenador();
+  ///  Constructor
+  FactOrdenador();
 
-//   int run();
-//   // copiar los datos y pegarlos en el InputStruct
-//   void consume(DataforQueue_t results);
+  ///  Destructor
+  ~FactOrdenador();
 
-//  private:
-//   /// @brief Consumes from a queue until it reaches a stop condition
-//   void consumeForever() override;
+  int run();
+  // copiar los datos y pegarlos en el InputStruct
+  void consume(DataforQueue_fact results);
 
-//   int orderChecker(std::vector<DataforQueue>& order);
+ private:
+  /// @brief Consumes from a queue until it reaches a stop condition
+  void consumeForever() override;
 
-//   void orderFinisher(std::vector<DataforQueue>& order);
+  int orderChecker(std::vector<DataforQueue_fact>& order);
 
-//   static bool sortFunction(DataforQueue i, DataforQueue j);
+  void orderFinisher(std::vector<DataforQueue_fact>& order);
 
-//   std::map<int64_t, std::vector<DataforQueue>> requests;
-// };
+  static bool sortFunction(DataforQueue_fact i, DataforQueue_fact j);
 
+  std::map<int64_t, std::vector<DataforQueue_fact>> requests;
+};
 
-// #endif  // FACTORDENADOR_H
+#endif  // FACTORDENADOR_H

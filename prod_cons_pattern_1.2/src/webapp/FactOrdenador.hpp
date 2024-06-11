@@ -4,7 +4,7 @@
 #define FACTORDENADOR_H
 
 
-#include <map>
+#include <unordered_map>
 #include <vector>
 #include <algorithm>
 #include <cassert>
@@ -31,9 +31,11 @@ class FactOrdenador : public Assembler<DataforQueue_fact,
   // copiar los datos y pegarlos en el InputStruct
   void consume(DataforQueue_fact results);
 
+  void addData(DataforQueue_fact& fact_package);
+  bool checkKey(int64_t key);
  private:
   /// @brief Consumes from a queue until it reaches a stop condition
-  void consumeForever() override;
+  //void consumeForever() override;
 
   int orderChecker(std::vector<DataforQueue_fact>& order);
 
@@ -41,7 +43,7 @@ class FactOrdenador : public Assembler<DataforQueue_fact,
 
   static bool sortFunction(DataforQueue_fact i, DataforQueue_fact j);
 
-  std::map<int64_t, std::vector<DataforQueue_fact>> requests;
+  std::unordered_map<int64_t, std::vector<DataforQueue_fact>> requests;
 };
 
 #endif  // FACTORDENADOR_H

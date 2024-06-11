@@ -46,7 +46,8 @@ void FactWebApp::start() {
   this->ordenador->createOwnQueue();
 
   // TODO: instanciar CreadorHtml
-
+  this->creator = new FactCreatorHtml();
+  this->creator->createOwnQueue();
   // comunicación Analizador URI -> Solvers
   this->anaUri->setProducingQueue(this->solvers[0]->getConsumingQueue());
 
@@ -56,7 +57,7 @@ void FactWebApp::start() {
   }
 
   // TODO: definir comunicación Ordenador
-
+  this->ordenador->setProducingQueue(this->creator->getConsumingQueue());
   // TODO: definir comunicación CreadorHtml
 
   // definir cola de entrada
@@ -64,9 +65,15 @@ void FactWebApp::start() {
   
   // iniciar los hilos 
   this->anaUri->startThread();
+  
   for (size_t i = 0 ; i < this->solvers.size(); i++) {
     this->solvers[i]->startThread();
- }
+  }
+
+  this->ordenador->startThread();
+  this->creator->startThread();
+
+
 }
 
 void FactWebApp::stop() {

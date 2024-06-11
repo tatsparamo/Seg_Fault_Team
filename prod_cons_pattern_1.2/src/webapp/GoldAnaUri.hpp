@@ -21,7 +21,7 @@
 //  * the Assembler class and overrides methods to run the application, 
 //  * consume requests, and serve the homepage.
 //  */
-// class GoldAnaUri: public Assembler<reqRes_t, reqRes_t> {
+// class GoldAnaUri: public Assembler<reqRes_t, DataforQueue_gold> {
 
 //  public:
 //   /**

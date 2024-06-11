@@ -18,6 +18,7 @@
 // #include "GoldSolver.hpp"
 // #include "GoldBachSolver.hpp"
 // #include "GoldOrdenador.hpp"
+// #include "GoldCreatorHtml.hpp"
 
 // /**
 //  * @brief A web application that calculates Goldbach sums.
@@ -30,6 +31,7 @@
 //   GoldAnaUri* anaUri;
 //   std::vector<GoldSolver*> solvers;
 //   GoldOrdenador * ordenador;
+//   GoldCreatorHtml * creator;
 //   /// Instance of GoldBachSolver to calculate Goldbach sums
 //   GoldBachSolver goldbachObj;
 //   /**

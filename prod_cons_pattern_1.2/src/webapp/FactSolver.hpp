@@ -71,17 +71,9 @@ class FactSolver: public Assembler< DataforQueue_fact, DataforQueue_fact> {
  public:
   int run() override;
   void consume(DataforQueue_fact data) override;
-  bool serveFactorization(HttpRequest& httpRequest, HttpResponse& httpResponse
-  ,DataforQueue_fact data);
-
   std::pair<std::vector<int64_t>, std::vector<std::string>> 
   processNumbers(const std::vector<std::string>& numbers);
-
-  std::string generateFactorizationHTML(
-    const std::vector<std::pair<int64_t,
-      std::vector<std::pair<int64_t, int>>>>& factResults);
-
-void generateResults(DataforQueue_fact& data);
+  void generateResults(DataforQueue_fact& data);
   
 };
 

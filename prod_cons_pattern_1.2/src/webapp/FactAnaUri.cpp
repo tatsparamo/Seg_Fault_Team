@@ -28,10 +28,9 @@ void FactAnaUri::consume(reqRes_t data) {
   }
 }
 
-bool FactAnaUri::serveHomepage(HttpRequest& httpRequest
-  , HttpResponse& httpResponse) {
-    // TODO borrar 36
-    std::cout << "FAC_ANA_URI" << httpRequest.getURI() << std::endl;
+bool FactAnaUri::serveHomepage(HttpRequest& httpRequest,
+  HttpResponse& httpResponse) {
+  std::cout << "FAC_ANA_URI" << httpRequest.getURI() << std::endl;
   (void)httpRequest;  // Evitar advertencia de parámetro no utilizado
 
   httpResponse.setHeader("Server", "AttoServer v1.1");
@@ -72,39 +71,13 @@ bool FactAnaUri::serveHomepage(HttpRequest& httpRequest
                       << "  </form>\n"
                       << "  <a href=\"/\" style=\"text-decoration: none;\">\n"
                       << "    <button type=\"button\">Back</button>\n"
-                      << "  </a>\n"
                       << "</html>\n";
 
   return httpResponse.send();
 }
 
-/*
-void FactAnaUri::analizeUris(HttpRequest& httpRequest
- , HttpResponse& httpResponse){
-  // TODO borrar
-  std::cout << "FACT_ANA_URI" << httpRequest.getURI() << std::endl;
-  std::cout << "FACT_ANA_URI - analizando uris" << std::endl;
-  auto numbers = extractNumbers(httpRequest, httpResponse);
-  int64_t index = 0; 
-
-  for(const auto& number : numbers){
-    DataforQueue_fact od = DataforQueue_fact(numbers[number], index, httpResponse, httpRequest);
-    // hacer verificacion de si un numero es valid o invalid y bool
-    // od.valid = processnumber(number);
-    od.totalNums = numbers.size();
-    //od.id = httpResponse.getNetworkAddress().getPort();
-    this->produce(od);
-    index++;
-  }
-  
-  // Data_t od = Data_t (httpRequest, httpResponse);
-  // this->produce(od);
-}
-
-*/ 
-
-
-void FactAnaUri::analizeUris(HttpRequest& httpRequest, HttpResponse& httpResponse) {
+void FactAnaUri::analizeUris(HttpRequest& httpRequest,
+  HttpResponse& httpResponse) {
   std::cout << "FACT_ANA_URI" << httpRequest.getURI() << std::endl;
   std::cout << "FACT_ANA_URI - analizando uris" << std::endl;
   
@@ -129,23 +102,17 @@ void FactAnaUri::analizeUris(HttpRequest& httpRequest, HttpResponse& httpRespons
     od.totalNums = numbers.size();
     
     this->produce(od);
-   // id++;
     index++;
   }
 }
 
-
-
-
-std::vector<int64_t> FactAnaUri::extractNumbers(HttpRequest& httpRequest
-  , HttpResponse& httpResponse) {
+std::vector<int64_t> FactAnaUri::extractNumbers(HttpRequest& httpRequest,
+  HttpResponse& httpResponse) {
   std::smatch matches;
   std::vector<int64_t> decodedNumbers;
-  // Regex to extract numbers after "numbers="
   std::regex inQuery("^/fact/fact(/|\\?numbers=)(.*)$");
   
   if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
-    // Decode the URL-encoded numbers string
     std::string encodedNumbers = matches[2];
     std::string decodedString = decodeURL(encodedNumbers);
     std::istringstream iss(decodedString);
@@ -156,12 +123,10 @@ std::vector<int64_t> FactAnaUri::extractNumbers(HttpRequest& httpRequest
         int64_t numInt = std::stoll(number);
         decodedNumbers.push_back(numInt);
       } catch (const std::exception& e) {
-        // Handle conversion error if necessary
         std::cerr << number << ": INVALID INPUT" << std::endl;
       }
     }
   } else {
-    // Handle invalid requests
     serveInvalidRequest(httpResponse);
   }
   
@@ -174,7 +139,7 @@ std::string FactAnaUri::decodeURL(const std::string& url) {
   std::string::size_type i;
   unsigned int ii;
   for (i = 0; i < url.length(); i++) {
-    if (static_cast<int>(url[i]) == 37) {  // Using static_cast<int> casting
+    if (static_cast<int>(url[i]) == 37) {
       sscanf(url.substr(i + 1, 2).c_str(), "%x", &ii);
       ch = static_cast<char>(ii);
       result += ch;
@@ -186,10 +151,7 @@ std::string FactAnaUri::decodeURL(const std::string& url) {
     }
   }
   return result;
-  
 }
-
-
 
 bool FactAnaUri::serveInvalidRequest(HttpResponse& httpResponse) {
   std::string title = "Invalid request";

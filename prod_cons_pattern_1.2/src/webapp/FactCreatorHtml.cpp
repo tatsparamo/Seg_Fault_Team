@@ -8,20 +8,21 @@ int FactCreatorHtml::run() {
 }
 
 void FactCreatorHtml::consume(std::vector<DataforQueue_fact> factVector) {
-  std::cout << "FACT_CREADOR_HTML: Consuming data" << std::endl;
+  std::cout << "FACT_CREADOR_HTML: Consumiendo datos" << std::endl;
   if (!factVector.empty()) {
     HttpResponse httpResponse = factVector[0].httpResponse;
     generateHTMLResponse(factVector, httpResponse);
+  } else {
+    std::cerr << "FACT_CREADOR_HTML: Vector de datos vacío recibido" << std::endl;
   }
 }
 
-bool FactCreatorHtml::generateHTMLResponse(std::vector<DataforQueue_fact> factVector,
-  HttpResponse & httpResponse) {
+bool FactCreatorHtml::generateHTMLResponse(std::vector<DataforQueue_fact> factVector, HttpResponse& httpResponse) {
   std::ostringstream body;
-  std::cout << "FACT_CREATOR"<< std::endl;
+  std::cout << "FACT_CREATOR: Generando respuesta HTML" << std::endl;
   std::string title = "Prime Factorization Results";
 
-  factVector[0].httpResponse.body() << "<!DOCTYPE html>\n"
+  body << "<!DOCTYPE html>\n"
        << "<html lang=\"en\">\n"
        << "  <head><meta charset=\"ascii\"/><title>" << title << "</title></head>\n"
        << "  <style>\n"
@@ -34,31 +35,37 @@ bool FactCreatorHtml::generateHTMLResponse(std::vector<DataforQueue_fact> factVe
        << "  <h1>" << title << "</h1>\n";
 
   for (const auto& factData : factVector) {
-    factVector[0].httpResponse.body() << "<div class=\"number\">" << factData.number << " = ";
-    if (factData.sumsArray.empty()) {
-      body << "NA";
-    } else {
-      bool first = true;
-      for (const auto& factor : factData.sumsArray) {
-        if (!first) body << " ";
-        body << factor.first;
-        if (factor.second > 1) {
-          body << "<sup>" << factor.second << "</sup>";
+    body << "<div class=\"number\">" << factData.number << " = ";
+    if (factData.valid) {
+      if (factData.sumsArray.empty()) {
+        body << "NA";
+      } else {
+        bool first = true;
+        for (const auto& factor : factData.sumsArray) {
+          if (!first) body << " ";
+          body << factor.first;
+          if (factor.second > 1) {
+            body << "<sup>" << factor.second << "</sup>";
+          }
+          first = false;
         }
-        first = false;
       }
+    } else {
+      body << "invalid number";
     }
-    factVector[0].httpResponse.body() << "</div><br>";
+    body << "</div><br>";
   }
 
-  factVector[0].httpResponse.body() << "<a href=\"/fact\">Try another set of numbers</a>\n"
+  body << "<a href=\"/fact\">Try another set of numbers</a>\n"
        << "</body>\n"
        << "</html>\n";
 
-  
   httpResponse.setHeader("Server", "AttoServer v1.1");
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
   httpResponse.body() << body.str();
 
-  return httpResponse.send();
+  std::cout << "FACT_CREATOR: Enviando respuesta" << std::endl;
+  bool result = httpResponse.send();
+  std::cout << "FACT_CREATOR: Respuesta enviada, resultado: " << result << std::endl;
+  return result;
 }

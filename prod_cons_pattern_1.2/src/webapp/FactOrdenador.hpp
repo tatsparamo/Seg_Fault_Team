@@ -31,7 +31,7 @@ class FactOrdenador : public Assembler<DataforQueue_fact,
   int run();
   // copiar los datos y pegarlos en el InputStruct
   void consume(DataforQueue_fact results);
-
+  void consumeForever() override;
   void addData(DataforQueue_fact& fact_package);
   bool checkKey(int64_t key);
  private:

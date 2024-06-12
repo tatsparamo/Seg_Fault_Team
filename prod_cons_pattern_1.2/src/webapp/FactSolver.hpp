@@ -20,6 +20,7 @@ class FactSolver: public Assembler< DataforQueue_fact, DataforQueue_fact> {
   int run() override;
   void consume(DataforQueue_fact data) override;
   void generateResults(DataforQueue_fact& data);
+  void consumeForever() override;
   
 };
 

@@ -19,7 +19,7 @@ class HttpDispatcher : public Dispatcher<std::string, reqRes_t> {
  int run() override;
  // void consume(Socket data) override;
  std::string extractKey(const reqRes_t& data) const override;
-
+ bool serveNotFound(HttpRequest& httpRequest, HttpResponse& httpResponse) const ;
 
 };
 #endif  // HTTPCONNECTIONHANDLER_H

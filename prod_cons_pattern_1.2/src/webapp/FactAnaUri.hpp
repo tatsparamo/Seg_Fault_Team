@@ -58,7 +58,7 @@ class FactAnaUri: public Assembler<reqRes_t, DataforQueue_fact> {
    */
   bool serveHomepage(HttpRequest& httpRequest, HttpResponse& httpResponse);
 
-
+  void consumeForever() override;
   void analizeUris(HttpRequest& httpRequest, HttpResponse& httpResponse);
   std::string decodeURL(const std::string& url) ;
   std::vector<int64_t> extractNumbers(HttpRequest& httpRequest, HttpResponse& httpResponse) ;

@@ -31,6 +31,7 @@ HttpServer::~HttpServer() {
   for (int index = 0; index < connectionCount; ++index) {
     delete this->connections[index];
   }
+  delete this->dispatcher;
 }
 
 HttpServer& HttpServer::getInstance() {
@@ -64,17 +65,17 @@ int HttpServer::run(int argc, char* argv[]) {
         this->connections[i] = new HttpConnectionHandler();
       }
 
-      // TODO instanciar dispatcher
+      // instanciar dispatcher
       this->dispatcher = new HttpDispatcher();
       this->dispatcher->createOwnQueue();
       
       for (size_t i = 0; i < this->numHandlers; i++) {
         this->connections[i]->setConsumingQueue(this->socketQueue);
-        // TODO: setear cola de produccion
+        //  setear cola de produccion
         this->connections[i]->setProducingQueue(
           this->dispatcher->getConsumingQueue());
       }
-      // TODO: setear cola del dispatcher
+      // setear cola del dispatcher
       for (size_t i = 0; i < this->applications.size(); i++) {
         // registrar colas de apps
         this->dispatcher->registerRedirect(this->applications[i]->key
@@ -112,7 +113,7 @@ int HttpServer::run(int argc, char* argv[]) {
   if (stopApps) {
     this->stopApps();
   }
-
+ std::cerr << "salio " <<  std::endl;
   // Stop the log service
   Log::getInstance().stop();
   return EXIT_SUCCESS;
@@ -126,9 +127,13 @@ void HttpServer::startApps() {
 
 void HttpServer::stopApps() {
   // Stop web applications. Give them an opportunity to clean up
-  for (size_t index = 0; index < this->applications.size(); ++index) {
+  for (size_t index = 0; index < this->applications.size(); index++) {
+    std::cerr << "Stopping app " << index << std::endl;
     this->applications[index]->stop();
+    std::cerr << "apps " <<  std::endl;
+    std::cerr << "App " << index << " stopped" << std::endl;
   }
+  std::cerr << "All apps stopped" << std::endl;
 }
 
 void HttpServer::stop() {
@@ -162,18 +167,24 @@ bool HttpServer::analyzeArguments(int argc, char* argv[]) {
 
 void HttpServer::handleClientConnection(Socket& client) {
   // Enqueue sockets
-  //this->consumingQueue.enqueue(client);
   this->socketQueue->enqueue(client);
 }
 
 // Method to finalize the server
 void HttpServer::finalServer() {
   // Until the number of sockets sent by HttpServer
-  // for (int index = 0; index < this->connectionCount; ++index) {
-  //   this->socketQueue.enqueue(Socket());
-  // }
+  reqRes condition;
+  condition.active = 0;
+ 
+  this->dispatcher->getConsumingQueue()->enqueue(condition);
 
-  for (int index = 0; index < this->connectionCount; ++index) {
+  for (size_t index = 0; index < this->numHandlers; ++index) {
+    // Wait for socket threads to finish
+    this->connections[index]->getConsumingQueue()->enqueue(Socket());
+  }
+ 
+  this->dispatcher->waitToFinish();
+  for (size_t index = 0; index < this->numHandlers; ++index) {
     // Wait for socket threads to finish
     this->connections[index]->waitToFinish();
   }

@@ -18,6 +18,15 @@
 FactWebApp::FactWebApp() {}
 
 FactWebApp::~FactWebApp() {
+    delete this->entranceQueue;
+    delete(this->creator);
+   delete(this->ordenador);
+   for (size_t i = 0 ; i < this->solvers.size(); i++){
+    delete(this->solvers[i]);
+  }
+   delete(this->anaUri);
+    std::cout << "des ..." << std::endl;
+
 }
 
 void FactWebApp::start() {
@@ -75,17 +84,81 @@ void FactWebApp::start() {
 
 }
 
-void FactWebApp::stop() {
-  // Stop producers, consumers, assemblers...
-  // stop threads
-  this->anaUri->waitToFinish();
-  for (size_t i = 0 ; i < this->solvers.size(); i++){
-    this->solvers[i]->waitToFinish();
-  }
-  this->ordenador->waitToFinish();
-  this->creator->waitToFinish();
+// void FactWebApp::stop() {
+//   // Stop producers, consumers, assemblers...
+//   // stop threads
+//   std::cout << "stop ..." << std::endl;
 
+//   reqRes emptycondition;
+//   emptycondition.active = 0;
+//   DataforQueue_fact emptyfact;
+//   emptyfact.active = 0;
+
+//   this->anaUri->getConsumingQueue()->enqueue(emptycondition);
+
+//   for (size_t i = 0 ; i < this->solvers.size(); i++){
+//     this->solvers[i]->getConsumingQueue()->enqueue(emptyfact);
+//   }
+//   this->ordenador->getConsumingQueue()->enqueue(emptyfact);
+
+//   this->creator->getConsumingQueue()->enqueue(
+//     std::vector<DataforQueue_fact>());
+
+//   this->anaUri->waitToFinish();
+
+//   for (size_t i = 0 ; i < this->solvers.size(); i++){
+//     this->solvers[i]->waitToFinish();
+//   }
+
+//   this->ordenador->waitToFinish();
+ 
+//   this->creator->waitToFinish();
+  
+//   std::cout << "finstop ..." << std::endl;
+// }
+
+void FactWebApp::stop() {
+  std::cout << "FactWebApp::stop() called" << std::endl;
+
+  reqRes emptycondition;
+  emptycondition.active = 0;
+  DataforQueue_fact emptyfact;
+  emptyfact.active = 0;
+
+  // Enqueue stop signals
+  this->anaUri->getConsumingQueue()->enqueue(emptycondition);
+  std::cout << "FactWebApp::stop() enqueued stop signal to anaUri" << std::endl;
+
+  for (size_t i = 0; i < this->solvers.size(); i++) {
+    this->solvers[i]->getConsumingQueue()->enqueue(emptyfact);
+    std::cout << "FactWebApp::stop() enqueued stop signal to solver " << i << std::endl;
+  }
+
+  this->ordenador->getConsumingQueue()->enqueue(emptyfact);
+  std::cout << "FactWebApp::stop() enqueued stop signal to ordenador" << std::endl;
+
+  this->creator->getConsumingQueue()->enqueue(std::
+    vector<DataforQueue_fact>());
+  std::cout << "FactWebApp::stop() enqueued stop signal to creator" << std::endl;
+
+  // Wait for threads to finish
+  this->anaUri->waitToFinish();
+  std::cout << "FactWebApp::stop() anaUri thread finished" << std::endl;
+
+  for (size_t i = 0; i < this->solvers.size(); i++) {
+    this->solvers[i]->waitToFinish();
+    std::cout << "FactWebApp::stop() solver thread " << i << " finished" << std::endl;
+  }
+
+  this->ordenador->waitToFinish();
+  std::cout << "FactWebApp::stop() ordenador thread finished" << std::endl;
+
+  this->creator->waitToFinish();
+  std::cout << "FactWebApp::stop() creator thread finished" << std::endl;
+
+  std::cout << "FactWebApp::stop() completed" << std::endl;
 }
+
 
 bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
                                    HttpResponse& httpResponse) {
@@ -98,7 +171,9 @@ bool FactWebApp::handleHttpRequest(HttpRequest& httpRequest,
   if (httpRequest.getURI().rfind("/fact/fact", 0) == 0) {
     // return this->serveFactorization(httpRequest, httpResponse);
   }
+  // if(httpResponse.getBodyLength()){
 
+  // }
   // Unrecognized request
   return false;
 }

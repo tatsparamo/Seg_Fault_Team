@@ -29,7 +29,19 @@ void FactAnaUri::consume(reqRes_t data) {
     this->analizeUris(data.httpRequest, data.httpResponse);
   }
 }
-
+void FactAnaUri::consumeForever() {
+  assert(this->consumingQueue);
+  while (true) {
+    // Get the next data to consume, or block while queue is empty
+    const reqRes &data = this->consumingQueue->dequeue();
+    // If data is the stop condition, stop the loop
+    if (data.active == 0) {
+      break;
+    }
+    // Process this data
+    consume(data);
+  }
+}
 bool FactAnaUri::serveHomepage(HttpRequest& httpRequest,
   HttpResponse& httpResponse) {
   std::cout << "FAC_ANA_URI" << httpRequest.getURI() << std::endl;

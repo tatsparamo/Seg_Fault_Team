@@ -5,7 +5,6 @@
 #ifdef WEBSERVER
 
 #include "HttpServer.hpp"
-#include "MainWebApp.hpp"
 #include "FactWebApp.hpp"
 #include "GoldWebApp.hpp"
 #include <csignal>

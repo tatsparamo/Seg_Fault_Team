@@ -17,6 +17,8 @@ typedef struct reqRes {
   HttpRequest httpRequest;
   /// @brief responses 
   HttpResponse httpResponse;
+  /// @brief indicate if reqRes is active
+  int64_t active= 1;
 
   public:
     ///@brief default constructor
@@ -41,11 +43,14 @@ typedef struct DataforQueue {
   bool valid = false;
   HttpResponse httpResponse; // httpresponse
   HttpRequest httpRequest;
+  /// @brief indicate if reqRes is active
+  int64_t active= 1;
 
 public:
   /// @brief Constructor por defecto
   DataforQueue() 
-    : number(0), id(0), httpResponse(HttpResponse(Socket())), httpRequest(HttpRequest(Socket())) {}
+    : number(0), id(0), httpResponse(HttpResponse(Socket()))
+      , httpRequest(HttpRequest(Socket())) {}
 
   /// @brief Constructor con parámetros
   DataforQueue(int64_t number, int64_t id, 
@@ -76,6 +81,8 @@ typedef struct DataforQueueG {
   bool valid = false;
   HttpResponse httpResponse; // httpresponse
   HttpRequest httpRequest;
+  /// @brief indicate if reqRes is active
+  int64_t active= 1;
 
 public:
   /// @brief Constructor por defecto

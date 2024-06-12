@@ -87,10 +87,6 @@ class HttpServer : public TcpServer {
 
   /// Vector used for client applications
   std::vector<HttpApp*> applications;
-  /// Queue used for storing incoming client connections
-
-  // Queue<Socket> consumingQueue;
-  
   /// Number of connection handler threads
   int connectionCount;
   /// Queue for storing sockets

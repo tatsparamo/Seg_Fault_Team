@@ -4,6 +4,7 @@
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <iostream>
 
 #include <cassert>
 #include <cerrno>
@@ -133,6 +134,7 @@ void TcpServer::acceptConnectionRequest() {
   client.setSocketFileDescriptor(file);
   this->handleClientConnection(client);
 }
+
 
 NetworkAddress TcpServer::getNetworkAddress() const {
   assert(this->selectedAddress);

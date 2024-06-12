@@ -10,15 +10,15 @@
 #include <numeric>
 #include <utility>
 
-#include "FactWebApp.hpp"
-#include "GoldWebApp.hpp"
+#include "FactWebApp.hpp"s
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
 
 
 FactWebApp::FactWebApp() {}
 
-FactWebApp::~FactWebApp() {}
+FactWebApp::~FactWebApp() {
+}
 
 void FactWebApp::start() {
   // TODO(Andres): Start producers, consumers, assemblers...
@@ -78,7 +78,7 @@ void FactWebApp::start() {
 
 void FactWebApp::stop() {
   // TODO: Stop producers, consumers, assemblers...
- for (size_t i = 0 ; i < this->solvers.size(); i++){
+  for (size_t i = 0 ; i < this->solvers.size(); i++){
     this->solvers[i]->waitToFinish();
   }
 

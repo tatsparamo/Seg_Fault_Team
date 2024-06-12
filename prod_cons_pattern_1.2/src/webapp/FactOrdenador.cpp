@@ -1,10 +1,10 @@
 #include "FactOrdenador.hpp"
-#include <iostream>
+
 
 FactOrdenador::FactOrdenador() {}
 
 FactOrdenador::~FactOrdenador() {
-  delete this->producingQueue;
+ // delete this->producingQueue;
 }
 
 int FactOrdenador::run() {
@@ -36,8 +36,6 @@ void FactOrdenador::consume(DataforQueue_fact data) {
   }
 
   if (allDataReceived) {
-    std::cout << "FACT_ORDENADOR: Produciendo datos ordenados para ID: " <<
-      data.id << std::endl;
     this->produce(this->requests[data.id]);
     this->requests.erase(data.id);
   }

@@ -71,8 +71,6 @@ class FactSolver: public Assembler< DataforQueue_fact, DataforQueue_fact> {
  public:
   int run() override;
   void consume(DataforQueue_fact data) override;
-  std::pair<std::vector<int64_t>, std::vector<std::string>> 
-  processNumbers(const std::vector<std::string>& numbers);
   void generateResults(DataforQueue_fact& data);
   
 };

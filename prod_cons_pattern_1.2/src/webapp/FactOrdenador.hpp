@@ -8,6 +8,7 @@
 #include <vector>
 #include <algorithm>
 #include <cassert>
+#include <iostream>
 
 #include "Queue.hpp"
 #include "HttpResponse.hpp"
@@ -36,13 +37,6 @@ class FactOrdenador : public Assembler<DataforQueue_fact,
  private:
   /// @brief Consumes from a queue until it reaches a stop condition
   //void consumeForever() override;
-
-  int orderChecker(std::vector<DataforQueue_fact>& order);
-
-  void orderFinisher(std::vector<DataforQueue_fact>& order);
-
-  static bool sortFunction(DataforQueue_fact i, DataforQueue_fact j);
-
   std::unordered_map<int64_t, std::vector<DataforQueue_fact>> requests;
 };
 

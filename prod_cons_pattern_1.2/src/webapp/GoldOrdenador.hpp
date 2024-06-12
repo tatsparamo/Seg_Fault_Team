@@ -1,47 +1,43 @@
-// // Copyright [2024] <Copyright Giuliana Ortega>
+// Copyright [2024] <Copyright Giuliana Ortega>
 
-// #ifndef GOLDORDENADOR_H
-// #define GOLDORDENADOR_H
+#ifndef GOLDORDENADOR_H
+#define GOLDORDENADOR_H
 
 
-// #include <map>
-// #include <vector>
-// #include <algorithm>
-// #include <cassert>
+#include <unordered_map>
+#include <vector>
+#include <algorithm>
+#include <cassert>
+#include <iostream>
 
-// #include "Queue.hpp"
-// #include "HttpResponse.hpp"
-// #include "HttpRequest.hpp"
-// #include "Structs.hpp"
-// #include "Assembler.hpp"
-// #include "Consumer.hpp"
-// #include "GoldSolver.hpp"
+#include "Queue.hpp"
+#include "HttpResponse.hpp"
+#include "HttpRequest.hpp"
+#include "Structs.hpp"
+#include "Assembler.hpp"
+#include "Consumer.hpp"
+#include "GoldSolver.hpp"
 
-// class GoldOrdenador : public Assembler<DataforQueue_gold,
-//   std::vector<DataforQueue_gold>> {
-//  public:
+class GoldOrdenador : public Assembler<DataforQueue_gold,
+  std::vector<DataforQueue_gold>> {
+ public:
 
-//   ///  Constructor
-//   GoldOrdenador();
+  ///  Constructor
+  GoldOrdenador();
 
-//   ///  Destructor
-//   ~GoldOrdenador();
+  ///  Destructor
+  ~GoldOrdenador();
 
-//   int run();
-//   // copiar los datos y pegarlos en el InputStruct
-//   void consume(DataforQueue_gold results);
+  int run();
+  // copiar los datos y pegarlos en el InputStruct
+  void consume(DataforQueue_gold results);
+  void addData(DataforQueue_gold& fact_package);
+  bool checkKey(int64_t key);
+ 
+ private:
+  /// @brief Consumes from a queue until it reaches a stop condition
+  //void consumeForever() override;
+  std::unordered_map<int64_t, std::vector<DataforQueue_gold>> requests;
+};
 
-//  private:
-//   /// @brief Consumes from a queue until it reaches a stop condition
-//   void consumeForever() override;
-
-//   int orderChecker(std::vector<DataforQueue_gold>& order);
-
-//   void orderFinisher(std::vector<DataforQueue_gold>& order);
-
-//   static bool sortFunction(DataforQueue_gold i, DataforQueue_gold j);
-
-//   std::map<int64_t, std::vector<DataforQueue_gold>> requests;
-// };
-
-// #endif  // FACTORDENADOR_H
+#endif  // FACTORDENADOR_H

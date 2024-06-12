@@ -11,6 +11,7 @@
 #include "Structs.hpp"
 #include "Assembler.hpp"
 #include "FactSolver.hpp"
+#include "NetworkAddress.hpp"
 
 /**
  * @brief Base class for all web applications that can be registered with the
@@ -59,10 +60,10 @@ class FactAnaUri: public Assembler<reqRes_t, DataforQueue_fact> {
 
 
   void analizeUris(HttpRequest& httpRequest, HttpResponse& httpResponse);
-std::string decodeURL(const std::string& url) ;
-std::vector<int64_t> extractNumbers(HttpRequest& httpRequest, HttpResponse& httpResponse) ;
+  std::string decodeURL(const std::string& url) ;
+  std::vector<int64_t> extractNumbers(HttpRequest& httpRequest, HttpResponse& httpResponse) ;
   bool serveInvalidRequest(HttpResponse& httpResponse);
- 
+
 
 };
 

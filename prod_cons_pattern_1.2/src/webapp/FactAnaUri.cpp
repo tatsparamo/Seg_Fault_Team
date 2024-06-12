@@ -79,10 +79,8 @@ bool FactAnaUri::serveHomepage(HttpRequest& httpRequest,
 void FactAnaUri::analizeUris(HttpRequest& httpRequest,
   HttpResponse& httpResponse) {
   std::cout << "FACT_ANA_URI" << httpRequest.getURI() << std::endl;
-  std::cout << "FACT_ANA_URI - analizando uris" << std::endl;
   
   auto numbers = extractNumbers(httpRequest, httpResponse);
-  int64_t id = 0;
   int64_t index = 0;
   
   for (const auto& number : numbers) {
@@ -96,7 +94,7 @@ void FactAnaUri::analizeUris(HttpRequest& httpRequest,
     }
     
     od.index = index;
-    od.id = id;
+    od.id = httpResponse.getNetworkAddress().getPort();
     od.httpResponse = httpResponse;
     od.httpRequest = httpRequest;
     od.totalNums = numbers.size();
@@ -177,3 +175,5 @@ bool FactAnaUri::serveInvalidRequest(HttpResponse& httpResponse) {
                       << "</html>\n";
   return httpResponse.send();
 }
+
+

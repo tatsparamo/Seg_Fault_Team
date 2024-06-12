@@ -73,9 +73,12 @@ void GoldWebApp::start() {
 
 void GoldWebApp::stop() {
   // TODO(you): Stop producers, consumers, assemblers...
+  this->anaUri->waitToFinish();
   for (size_t i = 0 ; i < this->solvers.size(); i++){
     this->solvers[i]->waitToFinish();
   }
+  this->ordenador->waitToFinish();
+  this->creator->waitToFinish();
 }
 
 bool GoldWebApp::handleHttpRequest(HttpRequest& httpRequest,

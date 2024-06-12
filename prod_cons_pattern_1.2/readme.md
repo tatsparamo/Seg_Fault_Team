@@ -1,10 +1,10 @@
-# Proyecto 1.1: Servidor concurrente
+# Proyecto 1.2: Aplicación concurrente
 
 ## Descripción del Problema del Proyecto 1.1: Servidor Web Concurrente
 
 ### **Propósito del Proyecto**
 
-El objetivo de este proyecto es desarrollar un servidor web robusto y concurrente que aloje aplicaciones web diseñadas para abordar dos problemas matemáticos notables: la factorización prima y la Conjetura de Goldbach. Este servidor permitirá a los usuarios explorar estas cuestiones matemáticas de manera interactiva y eficiente a través de la web.
+El propósito de este proyecto es desarrollar una aplicación web concurrente optimizada para calcular la factorización prima de números enteros, aprovechando eficientemente los recursos de una máquina con múltiples núcleos de procesador. La solución debe equilibrar la carga de trabajo entre los hilos de ejecución, utilizando patrones de diseño como productor-consumidor, modelo-vista-controlador y singleton. El objetivo es minimizar la competencia y cambio de contexto excesivo entre hilos, asegurando una respuesta rápida y correcta a múltiples solicitudes de clientes, mientras se gestiona adecuadamente la concurrencia y la trazabilidad de las solicitudes y respuestas.
 
 ### **Temas Matemáticos a Explorar**
 
@@ -24,7 +24,7 @@ Estas aplicaciones web proporcionarán a los usuarios herramientas para analizar
 
 ### **Aspectos Generales**
 
-Este proyecto no solo aborda la creación de un servidor web concurrente sino que también integra aplicaciones matemáticas complejas en un entorno interactivo, desafiando a los estudiantes a implementar soluciones eficientes en términos de computación y diseño de sistemas. Además, ofrece una oportunidad para aplicar teorías matemáticas en un contexto práctico y accesible, lo que potencia el aprendizaje y la aplicación de conocimientos teóricos en problemas reales.
+En esta segunda parte del proyecto, se optimizará la aplicación web concurrente desarrollada en el primer avance, enfocándose en mejorar el uso de los recursos del sistema. Los cambios deben realizarse sobre el mismo repositorio y carpeta del avance 01, siguiendo las políticas de commits, documentación y estilo de código previamente establecidas. El análisis identificará problemas en el diseño inicial, como el uso excesivo de hilos, y propondrá una solución que limite la cantidad de hilos a la cantidad de núcleos disponibles en la CPU, utilizando el patrón productor-consumidor para equilibrar la carga de trabajo. El diseño actualizado incluirá diagramas de flujo de datos, UML, y pseudocódigo detallado, reflejando una cadena de producción optimizada. La implementación se realizará siguiendo este diseño, asegurando la correcta respuesta de la aplicación a las solicitudes de factorización prima, validando entradas y manejando el cierre limpio del servidor web.
 
 ### **Diseño del programa**
 
@@ -91,15 +91,18 @@ httperf --server localhost --port 8080 --uri /gold/gold?numbers=123 --num-conns 
 
 Si se desea probar la otra app, se debe cambiar la uri por: ```--uri /fact/fact?numbers=123```
 
-### Visualizacion de la Web
+## Visualizacion y uso de la Web
 
 En este apartado se va a mostrar como se van viendo las ventanas en la web.
 
-#### Home Page
+#### Movimientos en la web
 
-En esta pagina se muestran las dos apps, golbach y factPrime, son botones de acuerdo a cual se toque se realiza una u otra.
+Para moverse en este servidor se debe hacer mediante el cambio en los URL, para probar ambas apps.
 
-![Home Image](design/images/home.png)
+- [Factorización Prima](http://localhost:8080/fact)
+- [Goldbach](http://localhost:8080/gold)
+
+Usando esos links, se prueban las apps.
 
 #### GoldBach Page
 

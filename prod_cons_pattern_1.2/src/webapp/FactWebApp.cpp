@@ -10,7 +10,7 @@
 #include <numeric>
 #include <utility>
 
-#include "FactWebApp.hpp"s
+#include "FactWebApp.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
 
@@ -21,7 +21,7 @@ FactWebApp::~FactWebApp() {
 }
 
 void FactWebApp::start() {
-  // TODO(Andres): Start producers, consumers, assemblers...
+  // Start producers, consumers, assemblers...
   
   // el key
   // si da error corregir con otro fact
@@ -45,7 +45,7 @@ void FactWebApp::start() {
   this->ordenador = new FactOrdenador();
   this->ordenador->createOwnQueue();
 
-  // TODO: instanciar CreadorHtml
+  // instanciar CreadorHtml
   this->creator = new FactCreatorHtml();
   this->creator->createOwnQueue();
   // comunicación Analizador URI -> Solvers
@@ -56,9 +56,8 @@ void FactWebApp::start() {
     this->solvers[i]->setProducingQueue(this->ordenador->getConsumingQueue());
   }
 
-  // TODO: definir comunicación Ordenador
+  // definir comunicación Ordenador/ Creator
   this->ordenador->setProducingQueue(this->creator->getConsumingQueue());
-  // TODO: definir comunicación CreadorHtml
 
   // definir cola de entrada
   this->entranceQueue = this->anaUri->getConsumingQueue();
@@ -77,10 +76,14 @@ void FactWebApp::start() {
 }
 
 void FactWebApp::stop() {
-  // TODO: Stop producers, consumers, assemblers...
+  // Stop producers, consumers, assemblers...
+  // stop threads
+  this->anaUri->waitToFinish();
   for (size_t i = 0 ; i < this->solvers.size(); i++){
     this->solvers[i]->waitToFinish();
   }
+  this->ordenador->waitToFinish();
+  this->creator->waitToFinish();
 
 }
 

@@ -1,3 +1,5 @@
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
 #ifndef GOLD_CREATOR_HTML_H
 #define GOLD_CREATOR_HTML_H
 

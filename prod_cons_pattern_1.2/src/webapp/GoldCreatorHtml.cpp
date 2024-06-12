@@ -1,3 +1,5 @@
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
 #include "GoldCreatorHtml.hpp"
 #include <sstream>
 #include <iostream>
@@ -39,21 +41,24 @@ bool GoldCreatorHtml::generateHTMLResponse(std::vector<DataforQueue_gold> goldVe
     int64_t factor = goldData.number;
     int64_t interval = 2;
     int64_t currentIndex = 0;
+    int64_t sumCount = 0;
     body << "<div class=\"number\">" << factor << " = ";
     if (goldData.valid) {
       if (factor > 5 || factor < -5) { // greater than 5
         if (factor % 2 == 0) { // even
           interval = 2;
+          sumCount = goldData.sumsArray.size() / (interval);
         } else { // odd
-          interval = 1;
+          interval = 3;
+          sumCount = goldData.sumsArray.size() / (interval);
         }
 
-        int64_t sumCount = goldData.sumsArray.size() / (interval+1);
+        
 
         if (factor < 0) { // negative
           body << sumCount << " sums: ";
           for (size_t sumNum = 0; sumNum < goldData.sumsArray.size(); sumNum++) {
-            if (currentIndex != interval) { // suma no la ultima del grupo
+            if (currentIndex != interval-1) { // suma no la ultima del grupo
               body << goldData.sumsArray[sumNum] << " + ";
               currentIndex++;
             } else { // si es la ultima

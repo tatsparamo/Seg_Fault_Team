@@ -35,6 +35,7 @@ std::vector<std::pair<int64_t, int>> PrimeFactSolver::factorize(int64_t n) {
 
 // Implementation of the method to factorize a single number and return the
 // prime factors as a vector.
-std::vector<std::pair<int64_t, int>> PrimeFactSolver::factorize_single_number(int64_t number) {
+std::vector<std::pair<int64_t, int>>PrimeFactSolver::
+  factorize_single_number(int64_t number) {
   return factorize(number);
 }

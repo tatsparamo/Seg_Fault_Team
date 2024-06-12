@@ -87,23 +87,6 @@ int HttpServer::run(int argc, char* argv[]) {
       }
       this->dispatcher->startThread();
 
-
-
-
-      // Reserve memory for the connection handler vector before
-      // instantiating them
-      // this->applications.reserve(this->connectionCount);
-
-      // for (int index = 0; index < this->connectionCount; index++) {
-      //   // Creating instances of ConnectionHandler
-      //   // Set the consumingQueue of each connection handler
-      //   this->connections.push_back(new HttpConnectionHandler(
-      //       &this->applications, &this->consumingQueue));
-
-      //   // Initialize all threads
-      //   this->connections[index]->startThread();
-      // }
-
       // Start waiting for connections
       this->listenForConnections(this->port);
       const NetworkAddress& address = this->getNetworkAddress();

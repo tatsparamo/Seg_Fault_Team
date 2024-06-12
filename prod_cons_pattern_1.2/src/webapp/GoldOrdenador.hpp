@@ -1,5 +1,5 @@
-// Copyright [2024] <Copyright Giuliana Ortega>
-
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
 #ifndef GOLDORDENADOR_H
 #define GOLDORDENADOR_H
 

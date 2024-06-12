@@ -62,18 +62,6 @@ class GoldAnaUri: public Assembler<reqRes_t, DataforQueue_gold> {
   void analizeUris(HttpRequest& httpRequest, HttpResponse& httpResponse);
   std::string decodeURL(const std::string& url);
   bool serveInvalidRequest(HttpResponse& httpResponse);
-
- private:
-  /**
-   * @brief Extracts a key from the URI.
-   *
-   * This method extracts a specific key from the URI of the incoming HTTP 
-   * request. It identifies the key based on predefined URI prefixes.
-   *
-   * @param data The incoming request and response data structure.
-   * @return A string containing the extracted key.
-   */
-  //std::string extractKey(const reqRes_t& data) const;
 };
 
 #endif  // GOLDANAURI_H

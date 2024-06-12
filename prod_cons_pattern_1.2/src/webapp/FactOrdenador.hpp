@@ -1,5 +1,5 @@
-// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Isabella Rodriguez>
-
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, 
+// Isabella Rodriguez>
 #ifndef FACTORDENADOR_H
 #define FACTORDENADOR_H
 

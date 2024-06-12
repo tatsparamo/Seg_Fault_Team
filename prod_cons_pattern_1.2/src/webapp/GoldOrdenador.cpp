@@ -1,3 +1,5 @@
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
 #include "GoldOrdenador.hpp"
 
 GoldOrdenador::GoldOrdenador() {

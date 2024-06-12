@@ -30,6 +30,7 @@ bool GoldBachSolver::isPrime(int64_t num) {
 // Calculates Goldbach sums for a list of numbers
 std::vector<int64_t> GoldBachSolver::calculateSums(int64_t number) {
   std::vector<int64_t> results;
+  number = std::abs(number);
 
   if (number > 5) {
     if (number % 2 == 0) {  // Strong Goldbach conjecture: sums of two primes

@@ -1,3 +1,5 @@
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
 #include <iostream>
 #include <algorithm>
 #include <cassert>
@@ -84,12 +86,13 @@ void GoldAnaUri::analizeUris(HttpRequest& httpRequest, HttpResponse& httpRespons
   for (const auto& number : numbers) {
     DataforQueue_gold od;
     od.number = number;
-    if (number < 0 || number > std::numeric_limits<int64_t>::max()) {
-      std::cerr << number << ": invalid number" << std::endl;
-      od.valid = false;
-    } else {
-      od.valid = true;
-    }
+    // if (number < 0 || number > std::numeric_limits<int64_t>::max()) {
+    //   std::cerr << number << ": invalid number" << std::endl;
+    //   od.valid = false;
+    // } else {
+    //   od.valid = true;
+    // }
+    od.valid = true;
     
     od.index = index;
     od.id = httpResponse.getNetworkAddress().getPort();
@@ -178,31 +181,3 @@ bool GoldAnaUri::serveInvalidRequest(HttpResponse& httpResponse) {
                       << "</html>\n";
   return httpResponse.send();
 }
-
-/**
-std::string GoldAnaUri::extractKey(const reqRes_t& data) const {
-    std::string uri = data.httpRequest.getURI();
-    std::cout << "Extracting key from URI: " << uri << std::endl;
-
-    // Definir posibles prefijos para las URIs
-    const std::vector<std::string> prefixes = {"/fact", "/gold"};
-    std::string key = "";
-
-    for (const auto& prefix : prefixes) {
-        std::size_t startPos = uri.find(prefix);
-        if (startPos != std::string::npos) {
-            // Si se encuentra el prefijo, extraer la clave después del prefijo
-            key = uri.substr(startPos + prefix.length());
-            break;
-        }
-    }
-
-    // Ajustar el límite de la clave si es necesario
-    if (!key.empty() && key.length() > 4) {
-        key = key.substr(0, 4);
-    }
-
-    std::cout << "Extracted key: " << key << std::endl;
-    return key;
-}
-**/

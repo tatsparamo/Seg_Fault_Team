@@ -1,10 +1,12 @@
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, 
+// Isabella Rodriguez>
 #include "FactOrdenador.hpp"
 
 
 FactOrdenador::FactOrdenador() {}
 
 FactOrdenador::~FactOrdenador() {
- // delete this->producingQueue;
+
 }
 
 int FactOrdenador::run() {

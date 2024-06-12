@@ -1,3 +1,5 @@
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
 #include <iostream>
 #include <algorithm>
 #include <cassert>
@@ -23,8 +25,6 @@ void GoldSolver::consume(DataforQueue_gold data) {
    // this->serveGoldbach(data.httpRequest, data.httpResponse, data);
     if(data.valid) {
       this->generateResults(data);
-    } else {
-      this->produce(data);
     }
   }
 }

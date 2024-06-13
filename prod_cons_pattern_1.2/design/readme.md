@@ -6,11 +6,11 @@ Para comprender mejor el problema de este proyecto se realizaron diagramas que f
 
 Este diagrama muestra el comportamiento que tiene de forma general el programa.
 
-![Home Image](images/ProdCons.svg)
+![Home Image](diagrams/ProdConsDesign.png)
 
 ## Diagrama UML
 
-![Home Image](images/ProdConsUML.svg)
+![Home Image](diagrams/ProdConsUML.png)
 
 ## Pseudocodigo
 

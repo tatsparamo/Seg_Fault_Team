@@ -136,10 +136,16 @@ void HttpServer::stopApps() {
   std::cerr << "All apps stopped" << std::endl;
 }
 
+// void HttpServer::stop() {
+//   // Stop listening for incoming client connection requests. When stopListing()
+//   this->stopListening();
+// }
+
 void HttpServer::stop() {
-  // Stop listening for incoming client connection requests. When stopListing()
   this->stopListening();
+  throw std::runtime_error("Server stopped by signal");
 }
+
 
 bool HttpServer::analyzeArguments(int argc, char* argv[]) {
   // Traverse all arguments

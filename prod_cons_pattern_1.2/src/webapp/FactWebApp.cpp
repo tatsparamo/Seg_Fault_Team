@@ -18,16 +18,31 @@
 FactWebApp::FactWebApp() {}
 
 FactWebApp::~FactWebApp() {
+  if (this->entranceQueue) {
     delete this->entranceQueue;
-    delete(this->creator);
-   delete(this->ordenador);
-   for (size_t i = 0 ; i < this->solvers.size(); i++){
-    delete(this->solvers[i]);
+    this->entranceQueue = nullptr;
   }
-   delete(this->anaUri);
-    std::cout << "des ..." << std::endl;
-
+  if (this->creator) {
+    delete this->creator;
+    this->creator = nullptr;
+  }
+  if (this->ordenador) {
+    delete this->ordenador;
+    this->ordenador = nullptr;
+  }
+  for (size_t i = 0; i < this->solvers.size(); i++) {
+    if (this->solvers[i]) {
+      delete this->solvers[i];
+      this->solvers[i] = nullptr;
+    }
+  }
+  if (this->anaUri) {
+    delete this->anaUri;
+    this->anaUri = nullptr;
+  }
+  std::cout << "FactWebApp destructor called" << std::endl;
 }
+
 
 void FactWebApp::start() {
   // Start producers, consumers, assemblers...

@@ -116,19 +116,20 @@ void TcpServer::acceptAllConnections() {
 
 void TcpServer::acceptConnectionRequest() {
   assert(this->connectionRequestSocket >= 0);
-  // This object represents the communication with the peer
   Socket client;
 
-  // Wait for and accept only one connection request
-  // TODO(jhc): stop accept() and clean exit when signals (e.g. Ctrl+C) are sent
-  // e.g: https://stackoverflow.com/a/35755340
   socklen_t clientAddressSize = sizeof(struct sockaddr_storage);
-  int file = ::accept(this->connectionRequestSocket
-    , client.getSockAddr(), &clientAddressSize);
+  int file = ::accept(this->connectionRequestSocket, client.getSockAddr(), 
+    &clientAddressSize);
 
-  // If connection failed, raise an exception
   if (file == -1) {
-    throw std::runtime_error("could not accept client connection");
+    if (errno == EBADF || errno == ECONNABORTED || errno == EINTR || errno == EINVAL) {
+      // These errors indicate that the socket was closed or interrupted
+      throw std::runtime_error("Socket closed or connection aborted");
+    } else {
+      // Other errors are actual runtime errors
+      throw std::runtime_error("Could not accept client connection");
+    }
   }
 
   client.setSocketFileDescriptor(file);

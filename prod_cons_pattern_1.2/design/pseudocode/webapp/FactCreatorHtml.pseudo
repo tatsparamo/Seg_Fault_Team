@@ -6,7 +6,6 @@ end
 
 // Manejar el consumo de datos
 procedure consume(factVector: array of DataforQueue_fact)
-  print("FACT_CREADOR_HTML: Consumiendo datos")
   if not factVector.empty() then
     httpResponse := factVector[0].httpResponse
     generateHTMLResponse(factVector, httpResponse)
@@ -18,20 +17,9 @@ end
 // Generar la respuesta HTML
 procedure generateHTMLResponse(factVector: array of DataforQueue_fact, httpResponse: HttpResponse) returns bool
   body := string vacío
-  print("FACT_CREATOR: Generando respuesta HTML")
   title := "Prime Factorization Results"
 
-  body += "<!DOCTYPE html>\n"
-  body += "<html lang=\"en\">\n"
-  body += "  <head><meta charset=\"ascii\"/><title>" + title + "</title></head>\n"
-  body += "  <style>\n"
-  body += "    body { font-family: monospace; background-color: #121212; color: #FFFFFF; }\n"
-  body += "    .number { color: #FFFFFF; }\n"
-  body += "    a { color: #BB86FC; text-decoration: none; }\n"
-  body += "    a:hover { text-decoration: underline; }\n"
-  body += "  </style>\n"
-  body += "  <body>\n"
-  body += "  <h1>" + title + "</h1>\n"
+  html code()
 
   for each factData in factVector do
     body += "<div class=\"number\">" + to_string(factData.number) + " = "
@@ -63,8 +51,6 @@ procedure generateHTMLResponse(factVector: array of DataforQueue_fact, httpRespo
   httpResponse.setHeader("Content-type", "text/html; charset=ascii")
   httpResponse.body() = body
 
-  print("FACT_CREATOR: Enviando respuesta")
   result := httpResponse.send()
-  print("FACT_CREATOR: Respuesta enviada, resultado: " + to_string(result))
   return result
 end

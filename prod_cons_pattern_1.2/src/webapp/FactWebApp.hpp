@@ -1,10 +1,10 @@
-// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo,
 // Isabella Rodriguez>
 /**
  * @file FactWebApp.hpp
  * @brief Header file for the FactWebApp class, a web application that calculates prime factors.
  * @authors Andres Murillo, Tatiana Paramo,
- *          Giuliana Ortega, Isabella Rodriguez
+ *         Isabella Rodriguez
  */
 
 #ifndef FACTWEBAPP_HPP
@@ -28,7 +28,7 @@ class FactWebApp : public HttpApp {
   DISABLE_COPY(FactWebApp);
 
  public:
-
+  
   FactAnaUri* anaUri;
   std::vector<FactSolver*> solvers;
   FactOrdenador * ordenador;

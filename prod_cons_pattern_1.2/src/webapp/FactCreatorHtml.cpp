@@ -1,4 +1,4 @@
-// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo,
 // Isabella Rodriguez>
 #include "FactCreatorHtml.hpp"
 #include <sstream>
@@ -10,18 +10,19 @@ int FactCreatorHtml::run() {
 }
 
 void FactCreatorHtml::consume(std::vector<DataforQueue_fact> factVector) {
-  std::cout << "FACT_CREADOR_HTML: Consumiendo datos" << std::endl;
+  std::cout << "FACT_CREATOR_HTML: Consuming data" << std::endl;
   if (!factVector.empty()) {
     HttpResponse httpResponse = factVector[0].httpResponse;
     generateHTMLResponse(factVector, httpResponse);
   } else {
-    std::cerr << "FACT_CREADOR_HTML: Vector de datos vacío recibido" << std::endl;
+    std::cerr << "FACT_HTML_CREATOR: Empty data vector received" << std::endl;
   }
 }
 
-bool FactCreatorHtml::generateHTMLResponse(std::vector<DataforQueue_fact> factVector, HttpResponse& httpResponse) {
+bool FactCreatorHtml::generateHTMLResponse(std::vector<DataforQueue_fact>
+  factVector, HttpResponse& httpResponse) {
   std::ostringstream body;
-  std::cout << "FACT_CREATOR: Generando respuesta HTML" << std::endl;
+  std::cout << "FACT_CREATOR: Generating HTML response" << std::endl;
   std::string title = "Prime Factorization Results";
 
   body << "<!DOCTYPE html>\n"
@@ -66,8 +67,8 @@ bool FactCreatorHtml::generateHTMLResponse(std::vector<DataforQueue_fact> factVe
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
   httpResponse.body() << body.str();
 
-  std::cout << "FACT_CREATOR: Enviando respuesta" << std::endl;
+  std::cout << "FACT_CREATOR: Sending response" << std::endl;
   bool result = httpResponse.send();
-  std::cout << "FACT_CREATOR: Respuesta enviada, resultado: " << result << std::endl;
+  std::cout << "FACT_CREATOR: Response sent, result:" << result << std::endl;
   return result;
 }

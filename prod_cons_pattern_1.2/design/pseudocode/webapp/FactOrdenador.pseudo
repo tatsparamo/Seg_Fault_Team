@@ -29,7 +29,6 @@ end procedure
 
 // Consumir datos
 procedure consume(data: DataforQueue_fact)
-  print("FACT_ORDENADOR: Consumiendo datos con ID: " + to_string(data.id) + " y índice: " + to_string(data.index))
 
   if checkKey(data.id) then
     addData(data)

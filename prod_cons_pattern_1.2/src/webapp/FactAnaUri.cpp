@@ -1,4 +1,4 @@
-// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo,
 // Isabella Rodriguez>
 #include <iostream>
 #include <algorithm>
@@ -42,6 +42,7 @@ void FactAnaUri::consumeForever() {
     consume(data);
   }
 }
+
 bool FactAnaUri::serveHomepage(HttpRequest& httpRequest,
   HttpResponse& httpResponse) {
   std::cout << "FAC_ANA_URI" << httpRequest.getURI() << std::endl;

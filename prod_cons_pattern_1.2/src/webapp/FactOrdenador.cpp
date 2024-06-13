@@ -1,4 +1,4 @@
-// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo,
 // Isabella Rodriguez>
 #include "FactOrdenador.hpp"
 
@@ -29,8 +29,8 @@ void FactOrdenador::consumeForever() {
 }
 
 void FactOrdenador::consume(DataforQueue_fact data) {
-  std::cout << "FACT_ORDENADOR: Consumiendo datos con ID: " << data.id <<
-    " y índice: " << data.index << std::endl;
+  std::cout << "FACT_ORDENADOR: Consuming data with ID:" << data.id <<
+    " and index: " << data.index << std::endl;
 
   if (checkKey(data.id)) {
     addData(data);

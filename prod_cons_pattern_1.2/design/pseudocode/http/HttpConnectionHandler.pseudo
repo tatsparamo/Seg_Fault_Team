@@ -84,16 +84,7 @@ procedure serveNotFound(httpRequest: HttpRequest, httpResponse: HttpResponse) re
   httpResponse.setHeader("Content-type", "text/html; charset=ascii")
 
   // Construir el cuerpo de la respuesta
-  title := "Not found"
-  httpResponse.body() << "<!DOCTYPE html>\n"
-    << "<html lang=\"en\">\n"
-    << "  <meta charset=\"ascii\"/>\n"
-    << "  <title>" << title << "</title>\n"
-    << "  <style>body {font-family: monospace} h1 {color: red}</style>\n"
-    << "  <h1>" << title << "</h1>\n"
-    << "  <p>The requested resource was not found on this server.</p>\n"
-    << "  <hr><p><a href=\"/\">Homepage</a></p>\n"
-    << "</html>\n"
+  html code()
 
   // Enviar la respuesta al cliente (agente de usuario)
   return httpResponse.send()

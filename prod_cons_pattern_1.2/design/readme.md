@@ -6,11 +6,11 @@ Para comprender mejor el problema de este proyecto se realizaron diagramas que f
 
 Este diagrama muestra el comportamiento que tiene de forma general el programa.
 
-![Home Image](diagrams/ProdConsDesign.png)
+![Home Image](images/ProdCons.svg)
 
 ## Diagrama UML
 
-![Home Image](diagrams/ProdConsUML.png)
+![Home Image](images/ProdConsUML.svg)
 
 ## Pseudocodigo
 
@@ -20,6 +20,8 @@ Este diagrama muestra el comportamiento que tiene de forma general el programa.
 
 - [Pseudocódigo de HttpServer](pseudocode/http/HttpServer.pseudo)
 
+- [Pseudocódigo de HttpServer](pseudocode/http/HttpDispatcher.pseudo)
+
 ### Solvers
 
 - [Pseudocódigo de GoldBachSolver](pseudocode/solvers/GoldBachSolver.pseudo)
@@ -28,11 +30,29 @@ Este diagrama muestra el comportamiento que tiene de forma general el programa.
 
 ### WebApp
 
-- [Pseudocódigo de FactWebApp](pseudocode/webapp/FactWebApp.pseudo)
+#### GoldBach
+
+- [Pseudocódigo de GoldAnaUri](pseudocode/webapp/GoldAnaUri.pseudo)
+
+- [Pseudocódigo de GoldCreatorHtml](pseudocode/webapp/GoldCreatorHtml.pseudo)
+
+- [Pseudocódigo de GoldOrdenador](pseudocode/webapp/GoldOrdenador.pseudo)
+
+- [Pseudocódigo de GoldSolver](pseudocode/webapp/GoldSolver.pseudo)
 
 - [Pseudocódigo de GoldWebApp](pseudocode/webapp/GoldWebApp.pseudo)
 
-- [Pseudocódigo de MainWebApp](pseudocode/webapp/MainWebApp.pseudo)
+#### Fact
+
+- [Pseudocódigo de FactAnaUri](pseudocode/webapp/FactAnaUri.pseudo)
+
+- [Pseudocódigo de FactCreatorHtml](pseudocode/webapp/FactCreatorHtml.pseudo)
+
+- [Pseudocódigo de FactOrdenador](pseudocode/webapp/FactOrdenador.pseudo)
+
+- [Pseudocódigo de FactSolver](pseudocode/webapp/FactSolver.pseudo)
+
+- [Pseudocódigo de FactWebApp](pseudocode/webapp/FactWebApp.pseudo)
 
 ---
 

@@ -10,7 +10,6 @@ end
 
 // Método consume
 procedure consume(goldVector: vector<DataforQueue_gold>)
-  imprimir("GOLD_CREADOR_HTML: Consumiendo datos")
   if no goldVector.empty() then
     httpResponse = goldVector[0].httpResponse
     generarRespuestaHTML(goldVector, httpResponse)
@@ -22,20 +21,10 @@ end
 // Método generateHTMLResponse
 procedure generateHTMLResponse(goldVector: vector<DataforQueue_gold>, httpResponse: HttpResponse) returns bool
   ostringstream body
-  imprimir("GOLD_CREATOR: Generando respuesta HTML")
+
   string title = "Goldbach Sums Results"
 
-  body << "<!DOCTYPE html>\n"
-       << "<html lang=\"en\">\n"
-       << "  <head><meta charset=\"ascii\"/><title>" << title << "</title></head>\n"
-       << "  <style>\n"
-       << "    body { font-family: monospace; background-color: #121212; color: #FFFFFF; }\n"
-       << "    .number { color: #FFFFFF; }\n"
-       << "    a { color: #BB86FC; text-decoration: none; }\n"
-       << "    a:hover { text-decoration: underline; }\n"
-       << "  </style>\n"
-       << "  <body>\n"
-       << "  <h1>" << title << "</h1>\n"
+  html code()
 
   for each goldData in goldVector do
     int64_t factor = goldData.number
@@ -80,16 +69,11 @@ procedure generateHTMLResponse(goldVector: vector<DataforQueue_gold>, httpRespon
     body << "</div><br>"
   end for
 
-  body << "<a href=\"/fact\">Try another set of numbers</a>\n"
-       << "</body>\n"
-       << "</html>\n"
+  html code()
 
   httpResponse.setHeader("Server", "AttoServer v1.1")
   httpResponse.setHeader("Content-type", "text/html; charset=ascii")
   httpResponse.body() << body.str()
-
-  imprimir("GOLD_CREATOR: Enviando respuesta")
   bool result = httpResponse.send()
-  imprimir("GOLD_CREATOR: Respuesta enviada, resultado: " << result)
   return result
 end

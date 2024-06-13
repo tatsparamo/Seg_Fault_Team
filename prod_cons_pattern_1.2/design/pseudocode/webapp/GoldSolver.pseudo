@@ -15,7 +15,6 @@ end
 // Método consume
 procedure consume(data: DataforQueue_gold)
   // Si la solicitud comienza con "gold/" es para esta aplicación web
-  imprimir("GOLD_SOLVER" << data.httpRequest.getURI())
 
   if data.httpRequest.getURI().rfind("/gold/gold", 0) == 0 then
     // this.serveGoldbach(data.httpRequest, data.httpResponse, data)

@@ -28,7 +28,6 @@ procedure ~FactWebApp()
     delete this.anaUri
     this.anaUri := nullptr
   end if
-  std::cout << "FactWebApp destructor called" << std::endl
 end
 
 // Método para iniciar la aplicación web
@@ -87,8 +86,6 @@ end
 
 // Método para detener la aplicación web
 procedure stop()
-  std::cout << "FactWebApp::stop() called" << std::endl
-
   reqRes emptycondition
   emptycondition.active := 0
   DataforQueue_fact emptyfact
@@ -96,49 +93,20 @@ procedure stop()
 
   // Encolar señales de parada
   this.anaUri.getConsumingQueue().enqueue(emptycondition)
-  std::cout << "FactWebApp::stop() enqueued stop signal to anaUri" << std::endl
 
   for i := 0 to this.solvers.size() - 1 do
     this.solvers[i].getConsumingQueue().enqueue(emptyfact)
-    std::cout << "FactWebApp::stop() enqueued stop signal to solver " << i << std::endl
   end for
 
   this.ordenador.getConsumingQueue().enqueue(emptyfact)
-  std::cout << "FactWebApp::stop() enqueued stop signal to ordenador" << std::endl
-
+  
   this.creator.getConsumingQueue().enqueue(std::vector<DataforQueue_fact>())
-  std::cout << "FactWebApp::stop() enqueued stop signal to creator" << std::endl
-
   // Esperar a que los hilos terminen
   this.anaUri.waitToFinish()
-  std::cout << "FactWebApp::stop() anaUri thread finished" << std::endl
-
   for i := 0 to this.solvers.size() - 1 do
     this.solvers[i].waitToFinish()
-    std::cout << "FactWebApp::stop() solver thread " << i << " finished" << std::endl
   end for
-
   this.ordenador.waitToFinish()
-  std::cout << "FactWebApp::stop() ordenador thread finished" << std::endl
 
   this.creator.waitToFinish()
-  std::cout << "FactWebApp::stop() creator thread finished" << std::endl
-
-  std::cout << "FactWebApp::stop() completed" << std::endl
-end
-
-// Método para manejar una solicitud HTTP
-function handleHttpRequest(httpRequest: HttpRequest, httpResponse: HttpResponse) returns bool
-  // Si se solicitó la página de inicio
-  if httpRequest.getMethod() == "GET" and httpRequest.getURI() == "/fact" then
-     // return this.serveHomepage(httpRequest, httpResponse)
-  end if
-
-  // Si la solicitud comienza con "fact/" es para esta aplicación web
-  if httpRequest.getURI().rfind("/fact/fact", 0) == 0 then
-    // return this.serveFactorization(httpRequest, httpResponse)
-  end if
-
-  // Solicitud no reconocida
-  return false
 end

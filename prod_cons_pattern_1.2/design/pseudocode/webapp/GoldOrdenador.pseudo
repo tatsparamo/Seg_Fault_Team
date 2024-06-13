@@ -14,8 +14,6 @@ end
 
 // Método consume
 procedure consume(data: DataforQueue_gold)
-  imprimir("GOLD_ORDENADOR: Consumiendo datos con ID: " << data.id <<
-    " y índice: " << data.index)
 
   if checkKey(data.id) then
     addData(data)

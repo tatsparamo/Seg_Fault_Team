@@ -1,0 +1,132 @@
+// Constructor para la clase TcpServer
+procedure TcpServer()
+  // Inicializa los valores iniciales para buscar una dirección de red adecuada
+  ::memset(&hints, 0, sizeof(hints));
+  hints.ai_flags := AI_PASSIVE;  // Llenar con mi IP local
+  hints.ai_family := AF_UNSPEC;  // Usar IPv4 o IPv6, cualquiera
+  hints.ai_socktype := SOCK_STREAM;  // Usar TCP
+end
+
+// Destructor para la clase TcpServer
+procedure ~TcpServer()
+  // Deja de escuchar por conexiones entrantes
+  this.stopListening()
+  // Liberar la memoria de las direcciones disponibles
+  ::freeaddrinfo(this.availableAddresses)
+end
+
+// Método para escuchar indefinidamente por conexiones entrantes en el puerto especificado
+procedure listenForever(port: const char*)
+  // Comienza a escuchar por conexiones
+  this.listenForConnections(port)
+  // Acepta las conexiones entrantes
+  this.acceptAllConnections()
+end
+
+// Método para dejar de escuchar por conexiones entrantes
+procedure stopListening()
+  // Una forma no elegante de detener las conexiones entrantes es cerrando el socket
+  if this.connectionRequestSocket >= 0 then
+    ::close(this.connectionRequestSocket)
+  end if
+end
+
+// Método para escuchar conexiones entrantes en el puerto especificado
+procedure listenForConnections(port: const char*)
+  // Obtener todas las direcciones de red disponibles donde podemos escuchar con este puerto
+  this.fetchAvailableAddresses(port)
+  // Abrir un socket para la primera dirección disponible que funcione para el puerto dado
+  this.openConnectionRequestSocket(port)
+  // Pedir al sistema operativo que encole las solicitudes de conexión en este socket
+  error := ::listen(this.connectionRequestSocket, this.connectionQueueCapacity)
+  // Si el sistema operativo no pudo comenzar a escuchar conexiones, lanzar una excepción
+  if error then
+    throw std::runtime_error("no se pudo escuchar en el puerto " + port)
+  end if
+end
+
+// Método para obtener las direcciones de red disponibles para escuchar
+procedure fetchAvailableAddresses(port: const char*)
+  // Esta función está diseñada para ser llamada una vez
+  assert this.availableAddresses == nullptr
+  // Obtener todas las direcciones disponibles y almacenar los resultados en los atributos del objeto
+  error := ::getaddrinfo(nullptr, port, &this.hints, &this.availableAddresses)
+  // Si getaddrinfo falla, lanzar una excepción
+  if error then
+    throw std::runtime_error("getaddrinfo: " + ::gai_strerror(error))
+  end if
+end
+
+// Método para abrir un socket para aceptar solicitudes de conexión
+procedure openConnectionRequestSocket(port: const char*)
+  assert this.connectionRequestSocket == -1
+  // Recorrer las direcciones disponibles y seleccionar la primera que funcione
+  for address := this.availableAddresses; address != nullptr; address := address->ai_next do
+    // Intentar abrir un socket usando este resultado de dirección
+    this.connectionRequestSocket := ::socket(address->ai_family, address->ai_socktype, address->ai_protocol)
+    
+    // Si pudimos abrir el socket
+    if this.connectionRequestSocket >= 0 then
+      // Permitir que el socket reutilice la IP local para otras conexiones
+      int yes := 1
+      int error := ::setsockopt(this.connectionRequestSocket, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof yes)
+      if error == 0 then
+        // Enlazar el socket al puerto que pasamos a getaddrinfo()
+        error := ::bind(this.connectionRequestSocket, address->ai_addr, address->ai_addrlen)
+        if error == 0 then
+          // Esta dirección está bien, dejar de buscar y usar su socket
+          this.selectedAddress := address
+          return
+        end if
+      else
+        throw std::runtime_error("no se pudo configurar el socket para reutilización")
+      end if
+      
+      // No pudimos enlazar un puerto para esta dirección, continuar buscando
+      ::close(this.connectionRequestSocket)
+    else
+      // No pudimos abrir un socket para esta dirección, continuar buscando
+    end if
+  end for
+  
+  // Lanzar una excepción si no hay direcciones disponibles
+  throw std::runtime_error("no hay direcciones disponibles para el puerto " + port)
+end
+
+// Método para aceptar todas las conexiones entrantes de clientes
+procedure acceptAllConnections()
+  while true do
+    this.acceptConnectionRequest()
+  end while
+end
+
+// Método para aceptar una solicitud de conexión entrante
+procedure acceptConnectionRequest()
+  assert this.connectionRequestSocket >= 0
+  Socket client
+  
+  socklen_t clientAddressSize := sizeof(struct sockaddr_storage)
+  int file := ::accept(this.connectionRequestSocket, client.getSockAddr(), &clientAddressSize)
+  
+  if file == -1 then
+    // Manejar errores específicos que pueden ocurrir durante la aceptación
+    if errno == EBADF or errno == ECONNABORTED or errno == EINTR or errno == EINVAL then
+      // Estos errores indican que el socket se cerró o se interrumpió
+      throw std::runtime_error("el socket se cerró o la conexión fue abortada")
+    else
+      // Otros errores son errores de tiempo de ejecución reales
+      throw std::runtime_error("no se pudo aceptar la conexión del cliente")
+    end if
+  end if
+  
+  // Establecer el descriptor de archivo del socket para la conexión del cliente
+  client.setSocketFileDescriptor(file)
+  // Manejar la conexión del cliente aceptada
+  this.handleClientConnection(client)
+end
+
+// Método para obtener la dirección de red seleccionada
+function getNetworkAddress() returns NetworkAddress
+  assert this.selectedAddress != nullptr
+  return NetworkAddress(this.selectedAddress->ai_addr)
+end

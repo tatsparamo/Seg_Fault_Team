@@ -1,39 +1,48 @@
-// Factorizar un número en sus factores primos
-procedure factorize(n: int64_t) returns array of pair<int64_t, int> do
-  factors := array vacío de pair<int64_t, int>
-  if n <= 1 then
-    return factors  // Retorna vacío si n es 1 o menos
+// Constructor para PrimeFactSolver
+procedure PrimeFactSolver()
+end
 
-  // Extraer todos los factores de 2
+// Destructor para PrimeFactSolver
+procedure ~PrimeFactSolver()
+end
+
+// Método para factorizar un número en sus factores primos
+procedure factorize(n: int64_t) returns array of pair of int64_t, int
+  factors := array vacío de par de int64_t, int
+  if n <= 1 then
+    return factors  // Retorna vacío si n es 1 o menos.
+  end if
+
+  // Extraer todos los factores de 2.
   count := 0
   while n % 2 == 0 do
     n := n / 2
     count := count + 1
+  end while
   if count > 0 then
-    agregar (2, count) a factors
+    agregar {2, count} a factors
+  end if
 
-  // Comenzar a verificar desde el primer número impar
+  // Comenzar a verificar desde el primer número impar.
   for i from 3 while i * i <= n by 2 do
     count := 0
-    while n % i == 0 do  // Extraer todos los factores de i
+    while n % i == 0 do  // Extraer todos los factores de i.
       n := n / i
       count := count + 1
+    end while
     if count > 0 then
-      agregar (i, count) a factors
+      agregar {i, count} a factors
+    end if
+  end for
 
-  // Añadir el último factor primo si es mayor que 2
+  // Agregar el último factor primo si es mayor que 2.
   if n > 2 then
-    agregar (n, 1) a factors
+    agregar {n, 1} a factors
+  end if
   return factors
 end
 
-// Factorizar un vector de números en sus factores primos
-procedure factorize_vector(numbers: array of int64_t) returns array of 
-  pair<int64_t, array of pair<int64_t, int>> do
-      
-  orderedResults := array vacío de pair<int64_t, array of pair<int64_t, int>>
-  for each number in numbers do
-    factors := factorize(number)
-    agregar (number, factors) a orderedResults
-  return orderedResults
+// Método para factorizar un solo número y devolver los factores primos como vector
+procedure factorize_single_number(number: int64_t) returns array of pair of int64_t, int
+  return factorize(number)
 end

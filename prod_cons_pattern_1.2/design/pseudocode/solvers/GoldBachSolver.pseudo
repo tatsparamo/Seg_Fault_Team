@@ -1,37 +1,55 @@
-procedure isPrime(num: int64_t) returns bool do
+// Constructor para GoldBachSolver
+procedure GoldBachSolver()
+end
+
+// Destructor para GoldBachSolver
+procedure ~GoldBachSolver()
+end
+
+// Función para verificar si un número es primo
+procedure isPrime(num: int64_t) returns bool
   if num <= 1 then
     return FALSE
+  end if
   if num <= 3 then
     return TRUE
-  if num % 2 == 0 || num % 3 == 0 then
+  end if
+  if num % 2 == 0 or num % 3 == 0 then
     return FALSE
+  end if
   for i from 5 while i * i <= num by 6 do
-    if num % i == 0 || num % (i + 2) == 0 then
-    return FALSE
+    if num % i == 0 or num % (i + 2) == 0 then
+      return FALSE
+    end if
+  end for
   return TRUE
 end
-  
-procedure calculateSums(numbers: array of int64_t) returns array of array 
-  of int64_t do
 
-  results := array vacío de array de int64_t
+// Función para calcular las sumas de Goldbach para una lista de números
+procedure calculateSums(number: int64_t) returns array of int64_t
+  results := array vacío de int64_t
+  number := abs(number)
   
-  for each number in numbers do
-    tempVector := array vacío de int64_t
-    if number > 5 then
-      if number % 2 == 0 then  // Conjetura fuerte: sumas de dos primos
-        for i from 2 to number / 2 do
-          if isPrime(i) && isPrime(number - i) then
-            agregar i a tempVector
-            agregar number - i a tempVector
-      else  // Conjetura débil: sumas de tres primos
-        for i from 2 to number do
-          for j from i to number do
-            k := number - i - j
-            if k >= j && isPrime(i) && isPrime(j) && isPrime(k) then
-              agregar i a tempVector
-              agregar j a tempVector
-              agregar k a tempVector
-    agregar tempVector a results
+  if number > 5 then
+    if number % 2 == 0 then  // Conjetura fuerte: sumas de dos primos
+      for i from 2 to number / 2 do
+        if isPrime(i) and isPrime(number - i) then
+          agregar i a results
+          agregar number - i a results
+        end if
+      end for
+    else  // Conjetura débil: sumas de tres primos
+      for i from 2 to number do
+        for j from i to number do
+          k := number - i - j
+          if k >= j and isPrime(i) and isPrime(j) and isPrime(k) then
+            agregar i a results
+            agregar j a results
+            agregar k a results
+          end if
+        end for
+      end for
+    end if
+  end if
   return results
 end

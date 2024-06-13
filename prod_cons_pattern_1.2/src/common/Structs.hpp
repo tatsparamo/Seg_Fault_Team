@@ -53,10 +53,11 @@ public:
       , httpRequest(HttpRequest(Socket())) {}
 
   /// @brief Constructor con parámetros
-  DataforQueue(int64_t number, int64_t id, 
-               HttpResponse response = HttpResponse(Socket()), 
-               HttpRequest request = HttpRequest(Socket()))
-    : number(number), id(id), httpResponse(response), httpRequest(request) {}
+   DataforQueue(int64_t number, int64_t id, 
+               const HttpResponse& response = HttpResponse(Socket()), 
+               const HttpRequest& request = HttpRequest(Socket()))
+    : number(number), index(0), id(id), totalNums(0), valid(false), 
+      httpResponse(response), httpRequest(request), active(1) {}
 
   bool operator==(const DataforQueue& other) const {
       return sumsArray == other.sumsArray &&
@@ -91,9 +92,10 @@ public:
 
   /// @brief Constructor con parámetros
   DataforQueueG(int64_t number, int64_t id, 
-               HttpResponse response = HttpResponse(Socket()), 
-               HttpRequest request = HttpRequest(Socket()))
-    : number(number), id(id), httpResponse(response), httpRequest(request) {}
+               const HttpResponse& response = HttpResponse(Socket()), 
+               const HttpRequest& request = HttpRequest(Socket()))
+    : number(number), index(0), id(id), totalNums(0), valid(false), 
+      httpResponse(response), httpRequest(request), active(1) {}
 
   bool operator==(const DataforQueueG& other) const {
       return sumsArray == other.sumsArray &&

@@ -29,6 +29,7 @@ void FactAnaUri::consume(reqRes_t data) {
     this->analizeUris(data.httpRequest, data.httpResponse);
   }
 }
+
 void FactAnaUri::consumeForever() {
   assert(this->consumingQueue);
   while (true) {
@@ -190,5 +191,3 @@ bool FactAnaUri::serveInvalidRequest(HttpResponse& httpResponse) {
                       << "</html>\n";
   return httpResponse.send();
 }
-
-

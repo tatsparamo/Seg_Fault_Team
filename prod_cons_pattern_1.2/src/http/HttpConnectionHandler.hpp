@@ -36,20 +36,18 @@ class HttpConnectionHandler: public Assembler<Socket, reqRes> {
    * @brief Default constructor.
    */ 
   HttpConnectionHandler();
-
-
   /**
    * @brief Constructor.
    * @param applications Pointer to the vector of applications.
    * @param queueSockets Pointer to the queue of sockets.
    */
-  HttpConnectionHandler(std::vector<HttpApp*>* applications,
-                        Queue<Socket>* queueSockets);
+  HttpConnectionHandler(std::vector<HttpApp*>* applications = nullptr,
+                        Queue<Socket>* queueSockets = nullptr);
 
   /**
    * @brief Destructor.
    */
-  ~HttpConnectionHandler() = default;
+  ~HttpConnectionHandler();
 
  protected:
   std::vector<HttpApp*>* applications;   // Ptr to the vector of applications.

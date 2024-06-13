@@ -22,16 +22,22 @@ const char* const usage =
     "  handlers    Number of connection handler threads\n";
 
 HttpServer::HttpServer() {
-  this->socketQueue = new Queue<Socket>();
+  // /this->socketQueue = new Queue<Socket>();
 }
 
 HttpServer::~HttpServer() {
   // Deleting the connection handlers
+ if(this->socketQueue){
   delete this->socketQueue;
-  for (int index = 0; index < connectionCount; ++index) {
+ }
+  for (size_t index = 0; index < numHandlers; ++index) {
+   if(this->connections[index]){
     delete this->connections[index];
+   }
   }
-  delete this->dispatcher;
+  if(this->dispatcher){
+   delete this->dispatcher;
+  }
 }
 
 HttpServer& HttpServer::getInstance() {
@@ -59,10 +65,12 @@ int HttpServer::run(int argc, char* argv[]) {
       this->startApps();
       stopApps = true;
       // crear instancias
+       this->socketQueue = new Queue<Socket>();
+
       this->connections.resize(this->numHandlers);
 
       for (size_t i = 0; i < this->numHandlers; i++) {
-        this->connections[i] = new HttpConnectionHandler();
+        this->connections[i] = new HttpConnectionHandler(nullptr, nullptr);
       }
 
       // instanciar dispatcher
@@ -143,7 +151,7 @@ void HttpServer::stopApps() {
 
 void HttpServer::stop() {
   this->stopListening();
-  throw std::runtime_error("Server stopped by signal");
+//  throw std::runtime_error("Server stopped by signal");
 }
 
 
@@ -186,7 +194,7 @@ void HttpServer::finalServer() {
 
   for (size_t index = 0; index < this->numHandlers; ++index) {
     // Wait for socket threads to finish
-    this->connections[index]->getConsumingQueue()->enqueue(Socket());
+   this->connections[index]->getConsumingQueue()->enqueue(Socket());
   }
  
   this->dispatcher->waitToFinish();

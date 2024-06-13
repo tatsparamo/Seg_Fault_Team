@@ -7,15 +7,27 @@
 #include "HttpRequest.hpp"
 #include "NetworkAddress.hpp"
 
-HttpConnectionHandler::HttpConnectionHandler()
-  : applications(nullptr){}
 
 HttpConnectionHandler::HttpConnectionHandler(
-  std::vector<HttpApp*>* applications = nullptr,
-  // create a queue of sockets
-  Queue<Socket>* queueSockets = nullptr):
-  applications(applications) {
-    this->consumingQueue = queueSockets;
+  std::vector<HttpApp*>* applications,
+  Queue<Socket>* queueSockets)
+  : applications(applications), queueSockets(queueSockets) {
+}
+HttpConnectionHandler::HttpConnectionHandler()
+   : applications(nullptr), queueSockets(nullptr) {}
+
+ HttpConnectionHandler::~HttpConnectionHandler(){
+    if (this->queueSockets) {
+    delete this->queueSockets;
+  }
+  
+  // Verificar y liberar applications
+  if (this->applications) {
+    for (size_t index = 0; index < this->applications->size(); ++index) {
+      delete (*this->applications)[index];
+    }
+    delete this->applications;
+  }
 }
 
 int HttpConnectionHandler::run() {
@@ -23,7 +35,6 @@ int HttpConnectionHandler::run() {
   this->consumeForever();
   return EXIT_SUCCESS;
 }
-
 void HttpConnectionHandler::consume(Socket client) {
   // TODO(you): Move following loop to a consumer HttpConnectionHandler class
   // While the same client asks for HTTP requests in the same connection

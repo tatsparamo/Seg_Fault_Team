@@ -1,0 +1,55 @@
+// Iniciar la ejecución del dispatcher HTTP
+procedure run()
+  // Asegurarse de que la cola de consumo esté inicializada
+  assert(this->consumingQueue)
+
+  // Bucle principal del dispatcher HTTP
+  while true do
+    // Obtener el próximo dato para consumir, o bloquear si la cola está vacía
+    data = this->consumingQueue->dequeue()
+
+    // Si el dato es la condición de parada, salir del bucle
+    if data.active == 0 then
+      break
+    end if
+
+    // Procesar este dato
+    consume(data)
+  end while
+
+  return 0
+end
+
+// Extraer la clave desde los datos de solicitud
+procedure extractKey(data: reqRes_t) returns string
+  uri = data.httpRequest.getURI()
+  // Realizar un split basado en /fact/fact/
+  key = uri.substr(1, 4)
+  return key
+end
+
+// Servir respuesta de "No encontrado"
+procedure serveNotFound(httpRequest: HttpRequest, httpResponse: HttpResponse) returns bool
+  // Ignorar el objeto de solicitud HTTP
+  (void)httpRequest
+
+  // Establecer metadatos de la respuesta HTTP (cabeceras)
+  httpResponse.setStatusCode(404)
+  httpResponse.setHeader("Server", "AttoServer v1.0")
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+
+  // Construir el cuerpo de la respuesta
+  title = "Not found"
+  httpResponse.body() << "<!DOCTYPE html>\n"
+    << "<html lang=\"en\">\n"
+    << "  <meta charset=\"ascii\"/>\n"
+    << "  <title>" << title << "</title>\n"
+    << "  <style>body {font-family: monospace} h1 {color: red}</style>\n"
+    << "  <h1>" << title << "</h1>\n"
+    << "  <p>The requested resource was not found on this server.</p>\n"
+    << "  <hr><p><a href=\"/\">Homepage</a></p>\n"
+    << "</html>\n"
+
+  // Enviar la respuesta al cliente (agente de usuario)
+  return httpResponse.send()
+end

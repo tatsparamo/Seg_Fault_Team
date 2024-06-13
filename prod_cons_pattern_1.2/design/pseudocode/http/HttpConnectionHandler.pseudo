@@ -1,73 +1,100 @@
-procedure HttpConnectionHandler(applications: array of HttpApp* = null,
-  queueSockets: Queue<Socket>* = null) do
-
+// Constructor para HttpConnectionHandler
+procedure HttpConnectionHandler(applications: vector of HttpApp, queueSockets: Queue of Socket)
   this.applications := applications
   this.consumingQueue := queueSockets
 end
 
-procedure run() returns int do
-  // Iniciar el bucle infinito para consumir todos los mensajes que llegan
-  this.consumeForever()
+// Destructor para HttpConnectionHandler
+procedure ~HttpConnectionHandler()
+end
+
+// Método para ejecutar el manejo de conexiones HTTP
+procedure run()
+  // Inicia el bucle infinito para consumir todos los mensajes que lleguen
+  consumeForever()
   return EXIT_SUCCESS
 end
 
-procedure consume(client: Socket) do
-  // Mientras el mismo cliente solicita peticiones HTTP en la misma conexión
+// Método para consumir una conexión HTTP
+procedure consume(client: Socket)
+  // Mientras el mismo cliente solicite peticiones HTTP en la misma conexión
   while true do
-    // Crear un objeto que analiza la solicitud HTTP desde el socket
-    HttpRequest httpRequest(client)
+    // Crea un objeto que analiza la solicitud HTTP desde el socket
+    httpRequest := HttpRequest(client)
     // Si la solicitud no es válida o ocurrió un error
-    if no httpRequest.parse() then
+    if not httpRequest.parse() then
+      // Las solicitudes no válidas son normales después de una solicitud válida anterior.
+      // No se cierra la conexión aún porque la solicitud válida puede tardar en procesarse.
+      // Solo se deja de esperar más solicitudes
       break
-      
-    HttpResponse httpResponse(client)
-    // Dar a la subclase una oportunidad de responder la solicitud HTTP
-    handled := this.handleHttpRequest(httpRequest, httpResponse)
-    // Si la subclase no manejó la solicitud o el cliente usó HTTP/1.0
-    if no handled o httpRequest.getHttpVersion() = "HTTP/1.0" then
-      // El socket no se utilizará más, cerrar la conexión
+    end if
+    // Se recibió una solicitud completa del cliente. Crea un objeto para que el servidor responda a esa solicitud del cliente
+    httpResponse := HttpResponse(client)
+    rq := (httpRequest, httpResponse)
+    // Darle a la subclase la oportunidad de responder a la solicitud HTTP
+    // const bool handled = this.handleHttpRequest(httpRequest, httpResponse)
+    // Si la subclase no maneja la solicitud o el cliente utiliza HTTP/1.0
+    if httpRequest.getHttpVersion() == "HTTP/1.0" then
+      // El socket no se utilizará más, se cierra la conexión
       client.close()
       break
+    end if
+    // TODO: encolar
+    produce(rq)
+  end while
 end
 
-procedure handleHttpRequest(httpRequest: HttpRequest, httpResponse: 
-  HttpResponse) returns bool do
-    
+// Método para manejar una solicitud HTTP
+procedure handleHttpRequest(httpRequest: HttpRequest, httpResponse: HttpResponse) returns bool
   // Imprimir IP y puerto del cliente
   address := httpRequest.getNetworkAddress()
-  llamar Log.append con Log.INFO, "connection", "connection established with 
-  client " + address.getIP() + " port " + convertir a cadena(address.getPort())
+  Log::append(Log::INFO, "connection",
+    "connection established with client " + address.getIP() +
+    " port " + string(address.getPort()))
 
-  // Imprimir solicitud HTTP
-  llamar Log.append con Log.INFO, "request", httpRequest.getMethod() + ' ' +
-    httpRequest.getURI() + ' ' + httpRequest.getHttpVersion()
+  // Imprimir la solicitud HTTP
+  Log::append(Log::INFO, "request",
+    httpRequest.getMethod() + ' ' + httpRequest.getURI() + ' ' + httpRequest.getHttpVersion())
 
   return this.route(httpRequest, httpResponse)
 end
 
-procedure route(httpRequest: HttpRequest, httpResponse: HttpResponse) returns 
-  bool do
+// Método para enrutar la solicitud HTTP a la aplicación adecuada
+procedure route(httpRequest: HttpRequest, httpResponse: HttpResponse) returns bool
   // Recorrer la cadena de aplicaciones
-  for index from 0 to (*this.applications).size() - 1 do
+  for index from 0 to this.applications.size() - 1 do
     // Si esta aplicación maneja la solicitud
-    app := (*this.applications)[index]
+    app := this.applications[index]
     if app.handleHttpRequest(httpRequest, httpResponse) then
-      return true
+      return TRUE
+    end if
+  end for
   // Solicitud no reconocida
   return this.serveNotFound(httpRequest, httpResponse)
 end
 
-procedure serveNotFound(httpRequest: HttpRequest, httpResponse: HttpResponse) 
-  returns bool do
-    
+// Método para servir una página de recurso no encontrado (404 Not Found)
+procedure serveNotFound(httpRequest: HttpRequest, httpResponse: HttpResponse) returns bool
+  // Ignorar la solicitud HTTP recibida
   (void)httpRequest
+
   // Establecer metadatos de la respuesta HTTP (encabezados)
   httpResponse.setStatusCode(404)
   httpResponse.setHeader("Server", "AttoServer v1.0")
   httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+
   // Construir el cuerpo de la respuesta
   title := "Not found"
-  httpResponse.body() = htmlCode;
-  // Enviar la respuesta al cliente (user agent)
+  httpResponse.body() << "<!DOCTYPE html>\n"
+    << "<html lang=\"en\">\n"
+    << "  <meta charset=\"ascii\"/>\n"
+    << "  <title>" << title << "</title>\n"
+    << "  <style>body {font-family: monospace} h1 {color: red}</style>\n"
+    << "  <h1>" << title << "</h1>\n"
+    << "  <p>The requested resource was not found on this server.</p>\n"
+    << "  <hr><p><a href=\"/\">Homepage</a></p>\n"
+    << "</html>\n"
+
+  // Enviar la respuesta al cliente (agente de usuario)
   return httpResponse.send()
 end

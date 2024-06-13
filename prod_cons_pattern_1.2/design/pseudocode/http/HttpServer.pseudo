@@ -1,121 +1,202 @@
-
+// Iniciar servidor HTTP
 procedure HttpServer()
-
-procedure ~HttpServer() do
-  // Eliminar los manejadores de conexión
-  for index from 0 to connectionCount - 1 do
-    eliminar this.connections[index]
+  // Inicializar la cola de sockets
+  this->socketQueue = new Queue<Socket>()
 end
 
-procedure getInstance() returns HttpServer do
-  static httpServer := nuevo HttpServer
+// Destructor para el servidor HTTP
+procedure ~HttpServer()
+  // Eliminar la cola de sockets
+  delete this->socketQueue
+
+  // Eliminar los manejadores de conexión
+  for each index from 0 to connectionCount - 1 do
+    delete this->connections[index]
+  end for
+
+  // Eliminar el despachador
+  delete this->dispatcher
+end
+
+// Obtener la instancia única del servidor HTTP
+procedure getInstance() returns HttpServer&
+  // Retornar la instancia estática del servidor HTTP
+  static HttpServer httpServer
   return httpServer
 end
 
-procedure listenForever(port: cadena) do
-  llamar TcpServer.listenForever con port
+// Escuchar indefinidamente en un puerto específico
+procedure listenForever(port: const char*)
+  // Llamar a TcpServer para escuchar indefinidamente en el puerto especificado
+  return TcpServer::listenForever(port)
 end
 
-procedure chainWebApp(application: HttpApp*) do
+// Vincular una aplicación web al servidor HTTP
+procedure chainWebApp(application: HttpApp*)
+  // Asegurarse de que la aplicación no sea nula
   assert(application)
-  agregar application a this.applications
+
+  // Agregar la aplicación a la lista de aplicaciones del servidor
+  this->applications.push_back(application)
 end
 
-procedure run(argc: entero, argv: array de cadena) returns entero do
-  stopApps := FALSE
+// Ejecutar el servidor HTTP
+procedure run(argc: int, argv: array of char*) returns int
+  // Bandera para detener las aplicaciones al finalizar
+  stopApps = false
+
   try
-    if this.analyzeArguments(argc, argv) then
+    // Analizar los argumentos de la línea de comandos
+    if this->analyzeArguments(argc, argv) then
       // Iniciar el servicio de registro
-      llamar Log.getInstance().start()
+      Log::getInstance().start()
 
       // Iniciar todas las aplicaciones web
-      this.startApps()
-      stopApps := TRUE
+      this->startApps()
+      stopApps = true
 
-      // Reservar memoria para el vector de manejadores de conexión antes de 
-      // instanciarlos
-      this.applications.reserve(this.connectionCount)
+      // Crear instancias de los manejadores de conexión
+      this->connections.resize(this->numHandlers)
+      for i from 0 to this->numHandlers - 1 do
+        this->connections[i] = new HttpConnectionHandler()
+      end for
 
-      for index from 0 to this.connectionCount - 1 do
-        // Crear instancias de HttpConnectionHandler
-        // Establecer la consumingQueue de cada manejador de conexión
-        agregar nuevo HttpConnectionHandler(&this.applications, 
-          &this.consumingQueue) a this.connections
-        
-        // Inicializar todos los hilos
-        this.connections[index].startThread()
-      llamar this.listenForConnections con this.port
-      address := this.getNetworkAddress()
-      llamar Log.append con Log.INFO, "webserver", "Listening on " + 
-      address.getIP() + " port " + convertir a cadena(address.getPort())
+      // Instanciar el despachador HTTP
+      this->dispatcher = new HttpDispatcher()
+      this->dispatcher->createOwnQueue()
 
-      // Aceptar todas las conexiones de clientes
-      this.acceptAllConnections()
-  catch (error: runtime_error) do
-    print "error: " + error.what()
-  end
+      // Configurar colas de consumo y producción para los manejadores de conexión
+      for i from 0 to this->numHandlers - 1 do
+        this->connections[i]->setConsumingQueue(this->socketQueue)
+        this->connections[i]->setProducingQueue(this->dispatcher->getConsumingQueue())
+      end for
 
-  // Finalizar deteniendo condiciones de socket
-  this.finalServer()
+      // Registrar colas de entrada de aplicaciones con el despachador
+      for i from 0 to this->applications.size() - 1 do
+        this->dispatcher->registerRedirect(this->applications[i]->key, this->applications[i]->entranceQueue)
+      end for
+
+      // Iniciar hilos para los manejadores de conexión
+      for i from 0 to this->numHandlers - 1 do
+        this->connections[i]->startThread()
+      end for
+
+      // Iniciar hilo para el despachador
+      this->dispatcher->startThread()
+
+      // Comenzar a escuchar conexiones entrantes en el puerto especificado
+      this->listenForConnections(this->port)
+      const NetworkAddress& address = this->getNetworkAddress()
+      Log::append(Log::INFO, "webserver",
+                  "Listening on " + address.getIP() + " port " +
+                  std::to_string(address.getPort()))
+
+      // Aceptar todas las conexiones de clientes. El proceso principal se bloqueará
+      // ejecutando este método y no regresará. Cuando HttpServer::stop() se
+      // llame desde otro hilo de ejecución, se lanzará una excepción que detendrá
+      // la invocación de acceptAllConnections() y entrará en el bloque catch a
+      // continuación. Luego, el hilo principal puede continuar deteniendo las
+      // aplicaciones, finalizando el servidor y cualquier limpieza adicional que requiera.
+      this->acceptAllConnections()
+    end if
+  catch const std::runtime_error& error
+    std::cerr << "error: " << error.what() << std::endl
+  end try
+
+  // Finalizar deteniendo las condiciones del socket
+  this->finalServer()
+
+  // Si se iniciaron aplicaciones, detenerlas
   if stopApps then
-    this.stopApps()
-  end
+    this->stopApps()
+  end if
+
+  std::cerr << "Exited" << std::endl
 
   // Detener el servicio de registro
-  llamar Log.getInstance().stop()
+  Log::getInstance().stop()
   return EXIT_SUCCESS
 end
 
-procedure startApps() do
-  for index from 0 to this.applications.size() - 1 do
-    this.applications[index].start()
+// Iniciar todas las aplicaciones web registradas
+procedure startApps()
+  for index from 0 to this->applications.size() - 1 do
+    this->applications[index]->start()
+  end for
 end
 
-procedure stopApps() do
-  // Detener aplicaciones web
-  for index from 0 to this.applications.size() - 1 do
-    this.applications[index].stop()
+// Detener todas las aplicaciones web registradas
+procedure stopApps()
+  // Detener cada aplicación web y limpiar los recursos
+  for index from 0 to this->applications.size() - 1 do
+    std::cerr << "Stopping app " << index << std::endl
+    this->applications[index]->stop()
+    std::cerr << "App " << index << " stopped" << std::endl
+  end for
+
+  std::cerr << "All apps stopped" << std::endl
 end
 
-procedure stop() do
-  // Dejar de escuchar solicitudes de conexión de clientes entrantes
-  this.stopListening()
+// Detener el servidor HTTP
+procedure stop()
+  // Dejar de escuchar las solicitudes de conexión entrantes
+  this->stopListening()
+
+  // Lanzar una excepción de tiempo de ejecución para indicar que se detuvo el servidor
+  throw std::runtime_error("Server stopped by signal")
 end
 
-procedure analyzeArguments(argc: entero, argv: array de cadena) returns bool do
-  // Recorrer todos los argumentos
+// Analizar los argumentos de la línea de comandos
+procedure analyzeArguments(argc: int, argv: array of char*) returns bool
+  // Verificar la opción de ayuda en los argumentos
   for index from 1 to argc - 1 do
-    argument := argv[index]
-    if encontrar "help" en argument then
-      print usage
-      return FALSE
-  end
+    const std::string argument = argv[index]
+    if argument.find("help") != std::string::npos then
+      std::cout << usage
+      return false
+    end if
+  end for
 
+  // Analizar los argumentos basados en el número de elementos
   if argc == 2 then
-    this.port := argv[1]
+    this->port = argv[1]
+  end if
 
   if argc == 3 then
-    this.port := argv[1]
-    this.connectionCount := convertir a entero(argv[2])
+    this->port = argv[1]
+    this->numHandlers = std::stoi(argv[2])
   else
-    this.connectionCount := std::thread.hardware_concurrency()
+    this->numHandlers = std::thread::hardware_concurrency()
+  end if
 
-  return TRUE
+  return true
 end
 
-procedure handleClientConnection(client: Socket) do
-  // Encolar sockets
-  this.consumingQueue.enqueue(client)
+// Manejar la conexión del cliente
+procedure handleClientConnection(client: Socket&)
+  // Encolar el socket para su manejo
+  this->socketQueue->enqueue(client)
 end
 
-// Método para finalizar el servidor
-procedure finalServer() do
-  // Hasta el número de sockets enviados por HttpServer
-  for index from 0 to this.connectionCount - 1 do
-    this.consumingQueue.enqueue(nuevo Socket())
+// Finalizar la operación del servidor
+procedure finalServer()
+  // Crear condición de parada para el despachador
+  reqRes condition
+  condition.active = 0
+  this->dispatcher->getConsumingQueue()->enqueue(condition)
 
-  for index from 0 to this.connectionCount - 1 do
-    // Esperar a que los hilos de socket terminen
-    this.connections[index].waitToFinish()
-  print "All Threads close ..."
+  // Crear condiciones de parada para los manejadores de conexión
+  for index from 0 to this->numHandlers - 1 do
+    this->connections[index]->getConsumingQueue()->enqueue(Socket())
+  end for
+
+  // Esperar a que el despachador termine
+  this->dispatcher->waitToFinish()
+
+  // Esperar a que los manejadores de conexión terminen
+  for index from 0 to this->numHandlers - 1 do
+    this->connections[index]->waitToFinish()
+  end for
+
+  std::cout << "All Threads closed ..." << std::endl
 end

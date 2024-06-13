@@ -1,4 +1,4 @@
-// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, 
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega
 // Isabella Rodriguez>
 #include "FactCreatorHtml.hpp"
 #include <sstream>

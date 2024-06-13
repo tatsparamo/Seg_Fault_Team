@@ -38,10 +38,10 @@ class FactWebApp : public HttpApp {
   DISABLE_COPY(FactWebApp);
 
  public:
-  FactAnaUri* anaUri; ///< Pointer to the URI analyzer
-  std::vector<FactSolver*> solvers; ///< Vector of pointers to solvers
-  FactOrdenador* ordenador; ///< Pointer to the ordenador
-  FactCreatorHtml* creator; ///< Pointer to the HTML creator
+  FactAnaUri* anaUri;  ///< Pointer to the URI analyzer
+  std::vector<FactSolver*> solvers;  ///< Vector of pointers to solvers
+  FactOrdenador* ordenador;  ///< Pointer to the ordenador
+  FactCreatorHtml* creator;  ///< Pointer to the HTML creator
 
   /**
    * @brief Constructor for the FactWebApp class.

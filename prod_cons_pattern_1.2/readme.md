@@ -72,21 +72,17 @@ http://localhost:8080
 Para realizar las pruebas de estres se deben realizar estos pasos, primero ejecutar el siguiente comando:
 
 ```sh
-bin/prod_cons_pattern 8080 10
+bin/prod_cons_pattern_1.2 8080 10
 ```
 
 Despues de ejecutar de ejecutar eso en una terminal, se debe abrir otra terminal y ejecutar los siguientes comandos:
 
 ```sh
-httperf --server localhost --port 8080 --uri /gold/gold?numbers=123 --num-conns 200 --rate 50 --num-call 3 --timeout 1
+httperf --server localhost --port 8080 --uri /fact/fact?numbers=99%2C+4%2C+6 --num-conns 200 --rate 50 --num-call 3 --timeout 1
 ```
 
 ```sh
-httperf --server localhost --port 8080 --uri /gold/gold?numbers=123 --num-conns 200 --rate 50 --num-call 1 --timeout 1
-```
-
-```sh
-httperf --server localhost --port 8080 --uri /gold/gold?numbers=123 --num-conns 200 --rate 50 --num-call 3 --timeout 1
+httperf --server localhost --port 8080 --uri /gold/gold?numbers=99%2C+4%2C+6 --num-conns 200 --rate 50 --num-call 3 --timeout 1
 ```
 
 Si se desea probar la otra app, se debe cambiar la uri por: ```--uri /fact/fact?numbers=123```
@@ -95,12 +91,12 @@ Si se desea probar la otra app, se debe cambiar la uri por: ```--uri /fact/fact?
 
 En este apartado se va a mostrar como se van viendo las ventanas en la web.
 
-#### Movimientos en la web
+### Movimientos en la web
 
 Para moverse en este servidor se debe hacer mediante el cambio en los URL, para probar ambas apps.
 
-- [Factorización Prima](http://localhost:8080/fact)
-- [Goldbach](http://localhost:8080/gold)
+- [http://localhost:8080/fact](http://localhost:8080/fact)
+- [http://localhost:8080/gold](http://localhost:8080/gold)
 
 Usando esos links, se prueban las apps.
 
@@ -128,13 +124,9 @@ En esta pagina se muestran los resultados de las factorizaciones, tambien es pos
 
 ![Home Image](design/images/primeFactResults.png)
 
-### **Control de valores invalidos**
-
-En caso de que se introduzcan valores invalidos se mostrara lo siguiente:
-
 #### **Aspectos generales**
 
-Cabe a mencionar que tambien es posble poner los numeros para procesar directamente en el url de la pagina, y actualizando la pagina se mostraran los resultdos. En caso de que la entrada no se lea correctamente o exista algun error, se despletara una ventana que dice **INVALID REQUEST**.
+Cabe a mencionar que tambien es posible poner los numeros para procesar directamente en el url de la pagina, y actualizando la pagina se mostraran los resultdos. En caso de que la entrada no se lea correctamente o exista algun error, se despletara una ventana que dice **INVALID REQUEST**.
 
 #### **Finalizacion del programa**
 

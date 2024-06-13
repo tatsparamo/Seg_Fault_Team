@@ -20,13 +20,10 @@
 #include "HttpDispatcher.hpp"
 #include "Queue.hpp"
 
-
-
 class HttpConnectionHandler;
 class HttpApp;
 
 #define DEFAULT_PORT "8080"
-
 
 /**
 @brief Implements a minimalist web server.
@@ -92,7 +89,6 @@ class HttpServer : public TcpServer {
   /// Vector of HttpConnectionHandler instances
   std::vector<HttpConnectionHandler*> connections;
 
-  // TODO: Dispatcher
   HttpDispatcher* dispatcher;
 
   /// Analyze the command line arguments

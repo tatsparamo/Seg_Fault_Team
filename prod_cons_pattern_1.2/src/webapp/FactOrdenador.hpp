@@ -32,7 +32,8 @@
  * This class inherits from Assembler and is responsible for managing 
  * factorization data through a map and consuming this data as necessary.
  */
-class FactOrdenador : public Assembler<DataforQueue_fact, std::vector<DataforQueue_fact>> {
+class FactOrdenador : public Assembler<DataforQueue_fact,
+  std::vector<DataforQueue_fact>> {
  public:
   /**
    * @brief Constructor of the FactOrdenador class.

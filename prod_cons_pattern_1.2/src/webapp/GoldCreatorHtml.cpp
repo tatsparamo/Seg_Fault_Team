@@ -1,6 +1,9 @@
 // Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
 // Isabella Rodriguez>
 #include "GoldCreatorHtml.hpp"
+
+#include <vector>
+#include <string>
 #include <sstream>
 #include <iostream>
 
@@ -10,19 +13,19 @@ int GoldCreatorHtml::run() {
 }
 
 void GoldCreatorHtml::consume(std::vector<DataforQueue_gold> goldVector) {
-  std::cout << "GOLD_CREADOR_HTML: Consumiendo datos" << std::endl;
+  std::cout << "GOLD_CREADOR_HTML: Consuming data" << std::endl;
   if (!goldVector.empty()) {
     HttpResponse httpResponse = goldVector[0].httpResponse;
     generateHTMLResponse(goldVector, httpResponse);
   } else {
-    std::cerr << "GOLD_CREADOR_HTML: Vector de datos vacío recibido" << std::endl;
+    std::cerr << "GOLD_CREADOR_HTML: Empty data vector received" << std::endl;
   }
 }
 
-bool GoldCreatorHtml::generateHTMLResponse(std::vector<DataforQueue_gold> goldVector
-  , HttpResponse& httpResponse) {
+bool GoldCreatorHtml::generateHTMLResponse(std::vector<DataforQueue_gold>
+  goldVector, HttpResponse& httpResponse) {
   std::ostringstream body;
-  std::cout << "GOLD_CREATOR: Generando respuesta HTML" << std::endl;
+  std::cout << "GOLD_CREATOR: Generating HTML response" << std::endl;
   std::string title = "Goldbach Sums Results";
 
   body << "<!DOCTYPE html>\n"
@@ -44,25 +47,23 @@ bool GoldCreatorHtml::generateHTMLResponse(std::vector<DataforQueue_gold> goldVe
     int64_t sumCount = 0;
     body << "<div class=\"number\">" << factor << " = ";
     if (goldData.valid) {
-      if (factor > 5 || factor < -5) { // greater than 5
-        if (factor % 2 == 0) { // even
+      if (factor > 5 || factor < -5) {  // greater than 5
+        if (factor % 2 == 0) {  // even
           interval = 2;
           sumCount = goldData.sumsArray.size() / (interval);
-        } else { // odd
+        } else {  // odd
           interval = 3;
           sumCount = goldData.sumsArray.size() / (interval);
         }
-
-        
-
-        if (factor < 0) { // negative
+        if (factor < 0) {  // negative
           body << sumCount << " sums: ";
-          for (size_t sumNum = 0; sumNum < goldData.sumsArray.size(); sumNum++) {
-            if (currentIndex != interval-1) { // suma no la ultima del grupo
+          for (size_t sumNum = 0; sumNum < goldData.sumsArray.size();
+            sumNum++) {
+            if (currentIndex != interval-1) {
               body << goldData.sumsArray[sumNum] << " + ";
               currentIndex++;
-            } else { // si es la ultima
-              if (sumNum != goldData.sumsArray.size()-1) { // no es ultima suma total
+            } else {  // si es la ultima
+              if (sumNum != goldData.sumsArray.size()-1) {
                 body << goldData.sumsArray[sumNum] << ", ";
                 currentIndex = 0;
               } else {
@@ -70,10 +71,10 @@ bool GoldCreatorHtml::generateHTMLResponse(std::vector<DataforQueue_gold> goldVe
               }
             }
           }
-        } else { // positive
+        } else {  // positive
           body << sumCount << " sums\n";
         }
-      } else { // less or equal to 5
+      } else {  // less or equal to 5
         body << "NA\n";
       }
     } else {
@@ -90,8 +91,6 @@ bool GoldCreatorHtml::generateHTMLResponse(std::vector<DataforQueue_gold> goldVe
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
   httpResponse.body() << body.str();
 
-  std::cout << "GOLD_CREATOR: Enviando respuesta" << std::endl;
   bool result = httpResponse.send();
-  std::cout << "GOLD_CREATOR: Respuesta enviada, resultado: " << result << std::endl;
   return result;
 }

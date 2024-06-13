@@ -38,10 +38,6 @@ class Queue {
   /// Destructor
   ~Queue() {
     // TODO(jhc): clear()
-    // std::lock_guard<std::mutex> lock(this->mutex);  // Protege el acceso a la cola con el mutex
-    // while (!this->queue.empty()) {
-    //   this->queue.pop();
-    // }
   }
 
   /// Produces an element that is pushed in the queue

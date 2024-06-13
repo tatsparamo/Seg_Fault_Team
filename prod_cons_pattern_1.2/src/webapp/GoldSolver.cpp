@@ -17,21 +17,33 @@ int GoldSolver::run() {
   return 0;
 }
 
+void GoldSolver::consumeForever() {
+  assert(this->consumingQueue);
+  while (true) {
+    // Get the next data to consume, or block while queue is empty
+    const DataforQueue_gold &data = this->consumingQueue->dequeue();
+    // If data is the stop condition, stop the loop
+    if (data.active == 0) {
+      break;
+    }
+    // Process this data
+    consume(data);
+  }
+}
+
 void GoldSolver::consume(DataforQueue_gold data) {
   // If the request starts with "fact/" it's for this web app
   std::cout << "GOLD_SOLVER"<< data.httpRequest.getURI() << std::endl;
 
   if (data.httpRequest.getURI().rfind("/gold/gold", 0) == 0) {
-   // this->serveGoldbach(data.httpRequest, data.httpResponse, data);
-    if(data.valid) {
+    if  (data.valid) {
       this->generateResults(data);
     }
   }
 }
 
-void GoldSolver::generateResults(DataforQueue_gold& data){
+void GoldSolver::generateResults(DataforQueue_gold& data) {
   GoldBachSolver gold;
-  //DataforQueue_gold od;
   data.sumsArray = gold.calculateSums(data.number);
   this->produce(data);
 }

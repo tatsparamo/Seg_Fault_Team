@@ -12,7 +12,8 @@
 #ifndef FACTANAURI_H
 #define FACTANAURI_H
 
-// #include "Socket.hpp"
+#include <string>
+#include <vector>
 #include "Queue.hpp"
 #include "HttpResponse.hpp"
 #include "HttpRequest.hpp"
@@ -31,7 +32,6 @@
  * consume requests, serve the homepage, and perform factorization analysis.
  */
 class FactAnaUri : public Assembler<reqRes_t, DataforQueue_fact> {
-
  public:
   /**
    * @brief Default constructor of the FactAnaUri class.

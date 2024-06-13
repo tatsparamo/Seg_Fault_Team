@@ -11,6 +11,8 @@
 #ifndef FACT_CREATOR_HTML_H
 #define FACT_CREATOR_HTML_H
 
+#include <vector>
+
 #include "Consumer.hpp"
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"

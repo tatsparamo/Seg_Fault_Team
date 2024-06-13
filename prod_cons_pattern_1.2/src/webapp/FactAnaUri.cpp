@@ -8,6 +8,8 @@
 #include <string>
 #include <numeric>
 #include <utility>
+#include <limits>
+#include <vector>
 
 #include "FactAnaUri.hpp"
 #include "PrimeFactSolver.hpp"
@@ -19,7 +21,7 @@ int FactAnaUri::run() {
 
 void FactAnaUri::consume(reqRes_t data) {
   // If the home page was requested
-  if (data.httpRequest.getMethod() == "GET" 
+  if (data.httpRequest.getMethod() == "GET"
     && data.httpRequest.getURI() == "/fact") {
     this->serveHomepage(data.httpRequest, data.httpResponse);
   }
@@ -29,7 +31,6 @@ void FactAnaUri::consume(reqRes_t data) {
     this->analizeUris(data.httpRequest, data.httpResponse);
   }
 }
-
 void FactAnaUri::consumeForever() {
   assert(this->consumingQueue);
   while (true) {
@@ -43,7 +44,6 @@ void FactAnaUri::consumeForever() {
     consume(data);
   }
 }
-
 bool FactAnaUri::serveHomepage(HttpRequest& httpRequest,
   HttpResponse& httpResponse) {
   std::cout << "FAC_ANA_URI" << httpRequest.getURI() << std::endl;
@@ -95,10 +95,8 @@ bool FactAnaUri::serveHomepage(HttpRequest& httpRequest,
 void FactAnaUri::analizeUris(HttpRequest& httpRequest,
   HttpResponse& httpResponse) {
   std::cout << "FACT_ANA_URI" << httpRequest.getURI() << std::endl;
-  
   auto numbers = extractNumbers(httpRequest, httpResponse);
   int64_t index = 0;
-  
   for (const auto& number : numbers) {
     DataforQueue_fact od;
     od.number = number;
@@ -108,13 +106,11 @@ void FactAnaUri::analizeUris(HttpRequest& httpRequest,
     } else {
       od.valid = true;
     }
-    
     od.index = index;
     od.id = httpResponse.getNetworkAddress().getPort();
     od.httpResponse = httpResponse;
     od.httpRequest = httpRequest;
     od.totalNums = numbers.size();
-    
     this->produce(od);
     index++;
   }
@@ -125,13 +121,11 @@ std::vector<int64_t> FactAnaUri::extractNumbers(HttpRequest& httpRequest,
   std::smatch matches;
   std::vector<int64_t> decodedNumbers;
   std::regex inQuery("^/fact/fact(/|\\?numbers=)(.*)$");
-  
   if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
     std::string encodedNumbers = matches[2];
     std::string decodedString = decodeURL(encodedNumbers);
     std::istringstream iss(decodedString);
     std::string number;
-    
     while (std::getline(iss, number, ',')) {
       try {
         int64_t numInt = std::stoll(number);
@@ -143,7 +137,6 @@ std::vector<int64_t> FactAnaUri::extractNumbers(HttpRequest& httpRequest,
   } else {
     serveInvalidRequest(httpResponse);
   }
-  
   return decodedNumbers;
 }
 

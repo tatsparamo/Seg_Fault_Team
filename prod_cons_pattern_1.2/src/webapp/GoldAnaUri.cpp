@@ -18,7 +18,7 @@ int GoldAnaUri::run() {
 
 void GoldAnaUri::consume(reqRes_t data) {
   // If the home page was requested
-  if (data.httpRequest.getMethod() == "GET" 
+  if (data.httpRequest.getMethod() == "GET"
     && data.httpRequest.getURI() == "/gold") {
     this->serveHomepage(data.httpRequest, data.httpResponse);
   }
@@ -26,6 +26,20 @@ void GoldAnaUri::consume(reqRes_t data) {
   // If the request starts with "gold/" it's for this web app
   if (data.httpRequest.getURI().rfind("/gold/gold", 0) == 0) {
     this->analizeUris(data.httpRequest, data.httpResponse);
+  }
+}
+
+void GoldAnaUri::consumeForever() {
+  assert(this->consumingQueue);
+  while (true) {
+    // Get the next data to consume, or block while queue is empty
+    const reqRes &data = this->consumingQueue->dequeue();
+    // If data is the stop condition, stop the loop
+    if (data.active == 0) {
+      break;
+    }
+    // Process this data
+    consume(data);
   }
 }
 
@@ -77,29 +91,22 @@ bool GoldAnaUri::serveHomepage(HttpRequest& httpRequest,
   return httpResponse.send();
 }
 
-void GoldAnaUri::analizeUris(HttpRequest& httpRequest, HttpResponse& httpResponse) {
+void GoldAnaUri::analizeUris(HttpRequest& httpRequest, HttpResponse&
+  httpResponse) {
   std::cout << "GOLD_ANA_URI" << httpRequest.getURI() << std::endl;
 
   auto numbers = extractNumbers(httpRequest, httpResponse);
   int64_t index = 0;
-  
+
   for (const auto& number : numbers) {
     DataforQueue_gold od;
     od.number = number;
-    // if (number < 0 || number > std::numeric_limits<int64_t>::max()) {
-    //   std::cerr << number << ": invalid number" << std::endl;
-    //   od.valid = false;
-    // } else {
-    //   od.valid = true;
-    // }
     od.valid = true;
-    
     od.index = index;
     od.id = httpResponse.getNetworkAddress().getPort();
     od.httpResponse = httpResponse;
     od.httpRequest = httpRequest;
     od.totalNums = numbers.size();
-    
     this->produce(od);
     index++;
   }
@@ -111,14 +118,13 @@ std::vector<int64_t> GoldAnaUri::extractNumbers(HttpRequest& httpRequest
   std::vector<int64_t> decodedNumbers;
   // Regex to extract numbers after "numbers="
   std::regex inQuery("^/gold/gold(/|\\?numbers=)(.*)$");
-  
   if (std::regex_search(httpRequest.getURI(), matches, inQuery)) {
     // Decode the URL-encoded numbers string
     std::string encodedNumbers = matches[2];
     std::string decodedString = decodeURL(encodedNumbers);
     std::istringstream iss(decodedString);
     std::string number;
-    
+
     while (std::getline(iss, number, ',')) {
       try {
         int64_t numInt = std::stoll(number);
@@ -132,7 +138,6 @@ std::vector<int64_t> GoldAnaUri::extractNumbers(HttpRequest& httpRequest
     // Handle invalid requests
     serveInvalidRequest(httpResponse);
   }
-  
   return decodedNumbers;
 }
 
@@ -154,7 +159,6 @@ std::string GoldAnaUri::decodeURL(const std::string& url) {
     }
   }
   return result;
-  
 }
 
 bool GoldAnaUri::serveInvalidRequest(HttpResponse& httpResponse) {

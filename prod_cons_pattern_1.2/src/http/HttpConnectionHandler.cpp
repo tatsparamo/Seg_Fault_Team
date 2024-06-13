@@ -14,18 +14,14 @@ HttpConnectionHandler::HttpConnectionHandler(
   : applications(applications), queueSockets(queueSockets) {
 }
 HttpConnectionHandler::HttpConnectionHandler()
-   : applications(nullptr), queueSockets(nullptr) {}
+  : applications(nullptr), queueSockets(nullptr) {}
 
- HttpConnectionHandler::~HttpConnectionHandler(){
-    if (this->queueSockets) {
+HttpConnectionHandler::~HttpConnectionHandler() {
+  if (this->queueSockets) {
     delete this->queueSockets;
   }
-  
-  // Verificar y liberar applications
+
   if (this->applications) {
-    for (size_t index = 0; index < this->applications->size(); ++index) {
-      delete (*this->applications)[index];
-    }
     delete this->applications;
   }
 }
@@ -56,20 +52,17 @@ void HttpConnectionHandler::consume(Socket client) {
     // Give subclass a chance to respond the HTTP request
     // const bool handled = this->handleHttpRequest(httpRequest, httpResponse);
     // If subclass did not handle the request or the client used HTTP/1.0
-    if ( httpRequest.getHttpVersion() == "HTTP/1.0") {
+    if (httpRequest.getHttpVersion() == "HTTP/1.0") {
       // The socket will not be more used, close the connection
       client.close();
       break;
     }
-
-    // TODO encolar
-    produce (rq);
+    produce(rq);
   }
 }
 
-
 bool HttpConnectionHandler::handleHttpRequest(HttpRequest& httpRequest,
-    HttpResponse& httpResponse) {
+  HttpResponse& httpResponse) {
   // Print IP and port from client
   const NetworkAddress& address = httpRequest.getNetworkAddress();
   Log::append(Log::INFO, "connection",

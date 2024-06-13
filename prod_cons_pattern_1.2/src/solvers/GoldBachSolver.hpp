@@ -6,7 +6,6 @@
  *          Giuliana Ortega, Isabella Rodriguez
  * @brief Defines the GoldBachSolver class for solving Goldbach's conjecture.
  */
-
 #ifndef GOLDBACHSOLVER_H
 #define GOLDBACHSOLVER_H
 

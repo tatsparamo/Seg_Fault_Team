@@ -21,22 +21,20 @@ const char* const usage =
     DEFAULT_PORT "\n"
     "  handlers    Number of connection handler threads\n";
 
-HttpServer::HttpServer() {
-  // /this->socketQueue = new Queue<Socket>();
-}
+HttpServer::HttpServer() {}
 
 HttpServer::~HttpServer() {
   // Deleting the connection handlers
- if(this->socketQueue){
-  delete this->socketQueue;
- }
-  for (size_t index = 0; index < numHandlers; ++index) {
-   if(this->connections[index]){
-    delete this->connections[index];
-   }
+  if (this->socketQueue) {
+    delete this->socketQueue;
   }
-  if(this->dispatcher){
-   delete this->dispatcher;
+  for (size_t index = 0; index < numHandlers; ++index) {
+    if (this->connections[index])  {
+      delete this->connections[index];
+    }
+  }
+    if (this->dispatcher)  {
+    delete this->dispatcher;
   }
 }
 
@@ -76,7 +74,6 @@ int HttpServer::run(int argc, char* argv[]) {
       // instanciar dispatcher
       this->dispatcher = new HttpDispatcher();
       this->dispatcher->createOwnQueue();
-      
       for (size_t i = 0; i < this->numHandlers; i++) {
         this->connections[i]->setConsumingQueue(this->socketQueue);
         //  setear cola de produccion
@@ -121,7 +118,6 @@ int HttpServer::run(int argc, char* argv[]) {
   if (stopApps) {
     this->stopApps();
   }
- std::cerr << "salio " <<  std::endl;
   // Stop the log service
   Log::getInstance().stop();
   return EXIT_SUCCESS;
@@ -136,22 +132,12 @@ void HttpServer::startApps() {
 void HttpServer::stopApps() {
   // Stop web applications. Give them an opportunity to clean up
   for (size_t index = 0; index < this->applications.size(); index++) {
-    std::cerr << "Stopping app " << index << std::endl;
     this->applications[index]->stop();
-    std::cerr << "apps " <<  std::endl;
-    std::cerr << "App " << index << " stopped" << std::endl;
   }
-  std::cerr << "All apps stopped" << std::endl;
 }
-
-// void HttpServer::stop() {
-//   // Stop listening for incoming client connection requests. When stopListing()
-//   this->stopListening();
-// }
 
 void HttpServer::stop() {
   this->stopListening();
-//  throw std::runtime_error("Server stopped by signal");
 }
 
 
@@ -189,14 +175,11 @@ void HttpServer::finalServer() {
   // Until the number of sockets sent by HttpServer
   reqRes condition;
   condition.active = 0;
- 
   this->dispatcher->getConsumingQueue()->enqueue(condition);
-
   for (size_t index = 0; index < this->numHandlers; ++index) {
     // Wait for socket threads to finish
-   this->connections[index]->getConsumingQueue()->enqueue(Socket());
+    this->connections[index]->getConsumingQueue()->enqueue(Socket());
   }
- 
   this->dispatcher->waitToFinish();
   for (size_t index = 0; index < this->numHandlers; ++index) {
     // Wait for socket threads to finish

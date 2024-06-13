@@ -5,9 +5,7 @@
 
 FactOrdenador::FactOrdenador() {}
 
-FactOrdenador::~FactOrdenador() {
-
-}
+FactOrdenador::~FactOrdenador() {}
 
 int FactOrdenador::run() {
   this->consumeForever();
@@ -29,9 +27,6 @@ void FactOrdenador::consumeForever() {
 }
 
 void FactOrdenador::consume(DataforQueue_fact data) {
-  std::cout << "FACT_ORDENADOR: Consuming data with ID:" << data.id <<
-    " and index: " << data.index << std::endl;
-
   if (checkKey(data.id)) {
     addData(data);
   } else {

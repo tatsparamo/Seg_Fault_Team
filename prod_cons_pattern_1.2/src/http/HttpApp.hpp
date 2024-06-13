@@ -3,10 +3,10 @@
 #ifndef HTTPAPP_H
 #define HTTPAPP_H
 
+#include <string>
 #include "common.hpp"
 #include "Queue.hpp"
 #include "Structs.hpp"
-#include <string.h>
 
 class HttpRequest;
 class HttpResponse;

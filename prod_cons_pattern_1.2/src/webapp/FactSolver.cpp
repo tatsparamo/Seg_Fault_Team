@@ -38,7 +38,7 @@ void FactSolver::consume(DataforQueue_fact data) {
     if (data.valid) {
       this->generateResults(data);
     } else {
-      this->produce(data); // Produce invalid data as is
+      this->produce(data);
     }
   }
 }

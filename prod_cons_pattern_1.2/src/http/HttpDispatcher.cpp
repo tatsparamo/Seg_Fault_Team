@@ -1,7 +1,11 @@
- #include "HttpDispatcher.hpp"
+// Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo, Giuliana Ortega,
+// Isabella Rodriguez>
  #include <iostream>
+ #include <string>
+ #include "HttpDispatcher.hpp"
 
- int HttpDispatcher::run(){
+
+int HttpDispatcher::run()  {
   assert(this->consumingQueue);
   while (true) {
     // Get the next data to consume, or block while queue is empty
@@ -10,25 +14,19 @@
     if (data.active == 0) {
       break;
     }
-    // Process this data
     consume(data);
   }
   return 0;
- }
+}
 
-std::string HttpDispatcher::extractKey(const reqRes_t& data)const{
+std::string HttpDispatcher::extractKey(const reqRes_t& data)const {
   std:: string uri = data.httpRequest.getURI();
   //  un split de /fact/fact/
   std::string key = uri.substr(1, 4);
-  
-  
   return key;
-
 }
-
-
 bool HttpDispatcher::serveNotFound(HttpRequest& httpRequest
-  , HttpResponse& httpResponse) const{
+  , HttpResponse& httpResponse) const {
   (void)httpRequest;
   // Set HTTP response metadata (headers)
   httpResponse.setStatusCode(404);
@@ -48,30 +46,3 @@ bool HttpDispatcher::serveNotFound(HttpRequest& httpRequest
   // Send the response to the client (user agent)
   return httpResponse.send();
 }
-
-// std::string HttpDispatcher::extractKey(const reqRes_t& data) const {
-//   std::string uri = data.httpRequest.getURI();
-//   std::cout << "Extracting key from URI: " << uri << std::endl;
-
-//   // Definir posibles prefijos para las URIs
-//   const std::vector<std::string> prefixes = {"/fact", "/gold"};
-//   std::string key = "";
-
-//   for (const auto& prefix : prefixes) {
-//       std::size_t startPos = uri.find(prefix);
-//       if (startPos != std::string::npos) {
-//           // Si se encuentra el prefijo, extraer la clave después del prefijo
-//           key = uri.substr(startPos + prefix.length());
-//           break;
-//       }
-//   }
-
-//   // Ajustar el límite de la clave si es necesario
-//   if (!key.empty() && key.length() > 4) {
-//       key = key.substr(0, 4);
-//   }
-
-//   // std::cout << "Extracted key: " << key << std::endl;
-//   return key;
-
-// }

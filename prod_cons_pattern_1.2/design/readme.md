@@ -12,7 +12,7 @@ Este diagrama muestra el comportamiento que tiene de forma general el programa.
 
 ![Home Image](images/ProdConsUML.svg)
 
-## Pseudocodigo
+## Pseudocodigos
 
 ### Http
 

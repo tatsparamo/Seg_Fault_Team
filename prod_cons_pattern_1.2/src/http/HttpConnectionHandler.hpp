@@ -31,7 +31,6 @@ class HttpConnectionHandler: public Assembler<Socket, reqRes> {
   DISABLE_COPY(HttpConnectionHandler);
 
  public:
-
   /**
    * @brief Default constructor.
    */ 
@@ -58,7 +57,6 @@ class HttpConnectionHandler: public Assembler<Socket, reqRes> {
    * @return Exit status.
    */
   int run() override;
-
   /**
    * @brief Consumes a socket.
    * @param data The socket to consume.

@@ -119,11 +119,12 @@ void TcpServer::acceptConnectionRequest() {
   Socket client;
 
   socklen_t clientAddressSize = sizeof(struct sockaddr_storage);
-  int file = ::accept(this->connectionRequestSocket, client.getSockAddr(), 
+  int file = ::accept(this->connectionRequestSocket, client.getSockAddr(),
     &clientAddressSize);
 
   if (file == -1) {
-    if (errno == EBADF || errno == ECONNABORTED || errno == EINTR || errno == EINVAL) {
+    if (errno == EBADF || errno == ECONNABORTED || errno == EINTR ||
+      errno == EINVAL) {
       // These errors indicate that the socket was closed or interrupted
       throw std::runtime_error("Socket closed or connection aborted");
     } else {

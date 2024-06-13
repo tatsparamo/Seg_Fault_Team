@@ -1,8 +1,10 @@
 // Copyright [2024] <Copyright Andres Murillo, Tatiana Paramo,
 // Isabella Rodriguez>
-#include "FactCreatorHtml.hpp"
 #include <sstream>
 #include <iostream>
+#include <string>
+
+#include "FactCreatorHtml.hpp"
 
 int FactCreatorHtml::run() {
   consumeForever();
@@ -67,8 +69,6 @@ bool FactCreatorHtml::generateHTMLResponse(std::vector<DataforQueue_fact>
   httpResponse.setHeader("Content-type", "text/html; charset=ascii");
   httpResponse.body() << body.str();
 
-  std::cout << "FACT_CREATOR: Sending response" << std::endl;
   bool result = httpResponse.send();
-  std::cout << "FACT_CREATOR: Response sent, result:" << result << std::endl;
   return result;
 }

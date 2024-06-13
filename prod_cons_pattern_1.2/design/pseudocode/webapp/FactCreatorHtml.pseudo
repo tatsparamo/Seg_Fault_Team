@@ -1,0 +1,70 @@
+// Procedimiento principal para ejecutar la aplicación
+procedure run()
+  consumeForever()
+  return EXIT_SUCCESS
+end
+
+// Manejar el consumo de datos
+procedure consume(factVector: array of DataforQueue_fact)
+  print("FACT_CREADOR_HTML: Consumiendo datos")
+  if not factVector.empty() then
+    httpResponse := factVector[0].httpResponse
+    generateHTMLResponse(factVector, httpResponse)
+  else
+    print("FACT_CREADOR_HTML: Vector de datos vacío recibido")
+  end if
+end
+
+// Generar la respuesta HTML
+procedure generateHTMLResponse(factVector: array of DataforQueue_fact, httpResponse: HttpResponse) returns bool
+  body := string vacío
+  print("FACT_CREATOR: Generando respuesta HTML")
+  title := "Prime Factorization Results"
+
+  body += "<!DOCTYPE html>\n"
+  body += "<html lang=\"en\">\n"
+  body += "  <head><meta charset=\"ascii\"/><title>" + title + "</title></head>\n"
+  body += "  <style>\n"
+  body += "    body { font-family: monospace; background-color: #121212; color: #FFFFFF; }\n"
+  body += "    .number { color: #FFFFFF; }\n"
+  body += "    a { color: #BB86FC; text-decoration: none; }\n"
+  body += "    a:hover { text-decoration: underline; }\n"
+  body += "  </style>\n"
+  body += "  <body>\n"
+  body += "  <h1>" + title + "</h1>\n"
+
+  for each factData in factVector do
+    body += "<div class=\"number\">" + to_string(factData.number) + " = "
+    if factData.valid then
+      if factData.sumsArray.empty() then
+        body += "NA"
+      else
+        first := true
+        for each factor in factData.sumsArray do
+          if not first then body += " "
+          body += to_string(factor.first)
+          if factor.second > 1 then
+            body += "<sup>" + to_string(factor.second) + "</sup>"
+          end if
+          first := false
+        end for
+      end if
+    else
+      body += "invalid number"
+    end if
+    body += "</div><br>"
+  end for
+
+  body += "<a href=\"/fact\">Try another set of numbers</a>\n"
+  body += "</body>\n"
+  body += "</html>\n"
+
+  httpResponse.setHeader("Server", "AttoServer v1.1")
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+  httpResponse.body() = body
+
+  print("FACT_CREATOR: Enviando respuesta")
+  result := httpResponse.send()
+  print("FACT_CREATOR: Respuesta enviada, resultado: " + to_string(result))
+  return result
+end

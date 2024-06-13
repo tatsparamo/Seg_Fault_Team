@@ -1,0 +1,34 @@
+// Constructor de GoldSolver
+procedure GoldSolver()
+end
+
+// Destructor de GoldSolver
+procedure ~GoldSolver()
+end
+
+// Método run
+procedure run()
+  consumirParaSiempre()
+  return 0
+end
+
+// Método consume
+procedure consume(data: DataforQueue_gold)
+  // Si la solicitud comienza con "gold/" es para esta aplicación web
+  imprimir("GOLD_SOLVER" << data.httpRequest.getURI())
+
+  if data.httpRequest.getURI().rfind("/gold/gold", 0) == 0 then
+    // this.serveGoldbach(data.httpRequest, data.httpResponse, data)
+    if data.valid then
+      generateResults(data)
+    end if
+  end if
+end
+
+// Método generateResults
+procedure generateResults(data: DataforQueue_gold)
+  gold := nuevo GoldBachSolver()
+  //DataforQueue_gold od
+  data.sumsArray = gold.calculateSums(data.number)
+  produce(data)
+end

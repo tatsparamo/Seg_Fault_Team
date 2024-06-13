@@ -1,0 +1,40 @@
+// Procedimiento principal para ejecutar la aplicación
+procedure run() returns int
+  consumeForever()
+  return 0
+end
+
+// Método para consumir datos continuamente en FactSolver
+procedure consumeForever()
+  assert this.consumingQueue is not null
+  while true do
+    // Obtener el próximo dato para consumir, o bloquearse si la cola está vacía
+    data := this.consumingQueue.dequeue()
+    // Si el dato es la condición de parada, detener el bucle
+    if data.active == 0 then
+      break
+    end if
+    // Procesar este dato
+    consume(data)
+  end while
+end 
+
+// Consumir datos
+procedure consume(data: DataforQueue_fact)
+  print("FACT_SOLVER" + data.httpRequest.getURI())
+
+  if data.httpRequest.getURI().rfind("/fact/fact", 0) == 0 then
+    if data.valid then
+      generateResults(data)
+    else
+      produce(data) // Produce invalid data as is
+    end if
+  end if
+end
+
+// Generar resultados de factorización
+procedure generateResults(data: DataforQueue_fact)
+  prime := nuevo PrimeFactSolver
+  data.sumsArray = prime.factorize(data.number)
+  produce(data)
+end

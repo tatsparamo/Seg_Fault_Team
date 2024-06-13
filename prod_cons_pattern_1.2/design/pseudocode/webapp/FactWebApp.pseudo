@@ -1,154 +1,144 @@
+
+// Constructor para la clase FactWebApp
 procedure FactWebApp()
+end
+
+// Destructor para la clase FactWebApp
 procedure ~FactWebApp()
+  // Liberar memoria de las colas y objetos creados
+  if this.entranceQueue then
+    delete this.entranceQueue
+    this.entranceQueue := nullptr
+  end if
+  if this.creator then
+    delete this.creator
+    this.creator := nullptr
+  end if
+  if this.ordenador then
+    delete this.ordenador
+    this.ordenador := nullptr
+  end if
+  for i := 0 to this.solvers.size() - 1 do
+    if this.solvers[i] then
+      delete this.solvers[i]
+      this.solvers[i] := nullptr
+    end if
+  end for
+  if this.anaUri then
+    delete this.anaUri
+    this.anaUri := nullptr
+  end if
+  std::cout << "FactWebApp destructor called" << std::endl
+end
+
+// Método para iniciar la aplicación web
 procedure start()
+  // Iniciar productores, consumidores, ensambladores...
+
+  // Definir el key
+  this.key := "fact"
+
+  // Instanciar el Analizador URI
+  this.anaUri := new FactAnaUri()
+  this.anaUri.createOwnQueue()
+
+  // Solvers
+  this.solvers.resize(std::thread::hardware_concurrency())
+  for i := 0 to this.solvers.size() - 1 do
+    this.solvers[i] := new FactSolver()
+    this.solvers[i].createOwnQueue()
+    if i > 0 then
+      this.solvers[i].setConsumingQueue(this.solvers[0].getConsumingQueue())
+    end if
+  end for
+
+  // Instanciar el Ordenador
+  this.ordenador := new FactOrdenador()
+  this.ordenador.createOwnQueue()
+
+  // Instanciar el CreadorHtml
+  this.creator := new FactCreatorHtml()
+  this.creator.createOwnQueue()
+
+  // Comunicación Analizador URI -> Solvers
+  this.anaUri.setProducingQueue(this.solvers[0].getConsumingQueue())
+
+  // Comunicación Solvers -> Ordenador
+  for i := 0 to this.solvers.size() - 1 do
+    this.solvers[i].setProducingQueue(this.ordenador.getConsumingQueue())
+  end for
+
+  // Definir comunicación Ordenador / Creator
+  this.ordenador.setProducingQueue(this.creator.getConsumingQueue())
+
+  // Definir la cola de entrada
+  this.entranceQueue := this.anaUri.getConsumingQueue()
+
+  // Iniciar los hilos
+  this.anaUri.startThread()
+
+  for i := 0 to this.solvers.size() - 1 do
+    this.solvers[i].startThread()
+  end for
+
+  this.ordenador.startThread()
+  this.creator.startThread()
+end
+
+// Método para detener la aplicación web
 procedure stop()
+  std::cout << "FactWebApp::stop() called" << std::endl
 
-procedure handleHttpRequest(httpRequest: HttpRequest, httpResponse: 
-  HttpResponse) returns bool do
+  reqRes emptycondition
+  emptycondition.active := 0
+  DataforQueue_fact emptyfact
+  emptyfact.active := 0
 
+  // Encolar señales de parada
+  this.anaUri.getConsumingQueue().enqueue(emptycondition)
+  std::cout << "FactWebApp::stop() enqueued stop signal to anaUri" << std::endl
+
+  for i := 0 to this.solvers.size() - 1 do
+    this.solvers[i].getConsumingQueue().enqueue(emptyfact)
+    std::cout << "FactWebApp::stop() enqueued stop signal to solver " << i << std::endl
+  end for
+
+  this.ordenador.getConsumingQueue().enqueue(emptyfact)
+  std::cout << "FactWebApp::stop() enqueued stop signal to ordenador" << std::endl
+
+  this.creator.getConsumingQueue().enqueue(std::vector<DataforQueue_fact>())
+  std::cout << "FactWebApp::stop() enqueued stop signal to creator" << std::endl
+
+  // Esperar a que los hilos terminen
+  this.anaUri.waitToFinish()
+  std::cout << "FactWebApp::stop() anaUri thread finished" << std::endl
+
+  for i := 0 to this.solvers.size() - 1 do
+    this.solvers[i].waitToFinish()
+    std::cout << "FactWebApp::stop() solver thread " << i << " finished" << std::endl
+  end for
+
+  this.ordenador.waitToFinish()
+  std::cout << "FactWebApp::stop() ordenador thread finished" << std::endl
+
+  this.creator.waitToFinish()
+  std::cout << "FactWebApp::stop() creator thread finished" << std::endl
+
+  std::cout << "FactWebApp::stop() completed" << std::endl
+end
+
+// Método para manejar una solicitud HTTP
+function handleHttpRequest(httpRequest: HttpRequest, httpResponse: HttpResponse) returns bool
   // Si se solicitó la página de inicio
-  if httpRequest.getMethod() = "GET" y httpRequest.getURI() = "/fact" then
-    return this.serveHomepage(httpRequest, httpResponse)
+  if httpRequest.getMethod() == "GET" and httpRequest.getURI() == "/fact" then
+     // return this.serveHomepage(httpRequest, httpResponse)
+  end if
+
   // Si la solicitud comienza con "fact/" es para esta aplicación web
-  if httpRequest.getURI().rfind("/fact/fact", 0) = 0 then
-    return this.serveFactorization(httpRequest, httpResponse)
+  if httpRequest.getURI().rfind("/fact/fact", 0) == 0 then
+    // return this.serveFactorization(httpRequest, httpResponse)
+  end if
+
   // Solicitud no reconocida
-  return FALSE
-end
-
-// Método que sirve la página de inicio
-procedure serveHomepage(httpRequest: HttpRequest, httpResponse: HttpResponse) 
-  returns bool do
-
-  (void)httpRequest  // No usamos el objeto httpRequest directamente
-
-  // Establecer metadatos de la respuesta HTTP (encabezados)
-  httpResponse.setHeader("Server", "AttoServer v1.1")
-  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
-
-  // Construir el cuerpo de la respuesta
-  title := "Prime factorization"
-  httpResponse.body() = htmlCode; 
-
-  // Enviar la respuesta al cliente (user agent)
-  return httpResponse.send()
-end
-
-// Decodificar URL
-procedure decodeURL(url: cadena) returns cadena do
-  result := ""
-  char ch
-  i := 0
-  ii := 0
-  while i < url.length() do
-    if int(url[i]) = 37 then
-      sscanf(url.substr(i + 1, 2).c_str(), "%x", &ii)
-      ch := static_cast<char>(ii)
-      result += ch
-      i := i + 2
-    else if url[i] = '+' then
-      result += ' '
-    else
-      result += url[i]
-    i := i + 1
-  return result
-end
-
-// Extraer números de la solicitud
-procedure extractNumbers(httpRequest: HttpRequest, httpResponse: HttpResponse) 
-  returns array of cadena do
-    
-  matches := array vacío de cadena
-  decodedNumbers := array vacío de cadena
-  // Regex para extraer números después de "numbers="
-  inQuery := regex("^/fact/fact(/|\\?numbers=)(.*)$")  
-  if regex_search(httpRequest.getURI(), matches, inQuery) then
-    // Decodificar la cadena de números codificada en URL
-    encodedNumbers := matches[2]
-    decodedString := decodeURL(encodedNumbers)
-    iss := istringstream(decodedString)
-    number := ""
-    while getline(iss, number, ',') do
-      decodedNumbers.push_back(number)
-  else
-    // Manejar solicitudes inválidas
-    serveInvalidRequest(httpResponse)
-  return decodedNumbers
-end
-
-// Procesar los números y manejar errores
-procedure processNumbers(numbers: array of cadena) returns pair<array of 
-  int64_t, array of cadena> do
-
-  validNumbers := array vacío de int64_t
-  errorMessages := array vacío de cadena
-  for each number in numbers do
-    try
-      numInt := stoll(number)
-      if numInt < 0 then
-        errorMessages.push_back(number + ": INVALID INPUT")
-      else
-        validNumbers.push_back(numInt)
-    catch exception as e do
-      errorMessages.push_back(number + ": INVALID INPUT")
-  return {validNumbers, errorMessages}
-end
-
-// Generar HTML para resultados de factorización
-procedure generateFactorizationHTML(factResults: array of pair<int64_t, array of
-  pair<int64_t, int>>) returns cadena do
-
-  result := ""
-  for each res in factResults do
-    result += "<div class=\"number\">" + to_string(res.first) + " = "
-    if res.second.empty() || res.first <= 1 then
-      result += "NA"
-    else
-      first := true
-      for each factor in res.second do
-        if not first then result += " "
-        result += to_string(factor.first)
-        if factor.second > 1 then result += "<sup>" + to_string(factor.second) + "</sup>"
-        first := false
-    result += "</div><br>"
-  return result
-end
-
-// Servir los resultados de factorización
-procedure serveFactorization(httpRequest: HttpRequest, httpResponse: 
-  HttpResponse) returns bool do
-
-  numbers := extractNumbers(httpRequest, httpResponse)
-  validNumbers, errorMessages := processNumbers(numbers)
-
-  // Realizar factorización de todos los números válidos
-  prime := nuevo PrimeFactSolver
-  factResults := prime.factorize_vector(validNumbers)
-
-  // Configurar los encabezados y el título de la página de respuesta
-  title := "Prime Factorization Results"
-  httpResponse.setHeader("Server", "AttoServer v1.0")
-  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
-  httpResponse.body() = htmlCode;
-
-  // Generar y agregar HTML de resultados de factorización
-  httpResponse.body() << generateFactorizationHTML(factResults)
-
-  // Imprimir mensajes de error
-  for each errorMessage in errorMessages do
-    httpResponse.body() << "<div class=\"number\">" << errorMessage << "</div><br>"
-
-  // Agregar un enlace para intentar otra factorización
-  httpResponse.body() = htmlCode;
-
-  return httpResponse.send()
-end
-
-// Manejar solicitudes inválidas
-procedure serveInvalidRequest(httpResponse: HttpResponse) returns bool do
-  title := "Invalid request"
-  httpResponse.setHeader("Server", "AttoServer v1.1")
-  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
-  httpResponse.body() = htmlCode;
-  return httpResponse.send()
+  return false
 end

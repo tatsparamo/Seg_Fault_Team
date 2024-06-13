@@ -1,0 +1,53 @@
+// Constructor de GoldOrdenador
+procedure GoldOrdenador()
+end
+
+// Destructor de GoldOrdenador
+procedure ~GoldOrdenador()
+end
+
+// Método run
+procedure run()
+  consumirParaSiempre()
+  return EXIT_SUCCESS
+end
+
+// Método consume
+procedure consume(data: DataforQueue_gold)
+  imprimir("GOLD_ORDENADOR: Consumiendo datos con ID: " << data.id <<
+    " y índice: " << data.index)
+
+  if checkKey(data.id) then
+    addData(data)
+  else
+    vector<DataforQueue_gold> newVector(data.totalNums)
+    for index desde 0 hasta data.totalNums - 1 do
+      newVector[index].totalNums = 0
+    end for
+    newVector[data.index] = data
+    requests[data.id] = newVector
+  end if
+
+  bool allDataReceived = true
+  for index desde 0 hasta data.totalNums - 1 do
+    if requests[data.id][index].totalNums == 0 then
+      allDataReceived = false
+      salir
+    end if
+  end for
+
+  if allDataReceived then
+    produce(requests[data.id])
+    requests.erase(data.id)
+  end if
+end
+
+// Método addData
+procedure addData(data: DataforQueue_gold)
+  requests[data.id][data.index] = data
+end
+
+// Método checkKey
+procedure checkKey(key: int64_t) returns bool
+  return requests.find(key) != requests.end()
+end

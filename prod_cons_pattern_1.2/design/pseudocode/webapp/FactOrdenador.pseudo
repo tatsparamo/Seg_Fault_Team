@@ -1,0 +1,67 @@
+// Constructor del FactOrdenador
+procedure FactOrdenador()
+end
+
+// Destructor del FactOrdenador
+procedure ~FactOrdenador()
+end
+
+// Ejecutar el proceso principal
+procedure run() returns int
+  consumeForever()
+  return EXIT_SUCCESS
+end
+
+// Método para consumir datos continuamente en FactOrdenador
+procedure consumeForever()
+  assert this.consumingQueue is not null
+  while true do
+    // Obtener el próximo dato para consumir, o bloquearse si la cola está vacía
+    data := this.consumingQueue.dequeue()
+    // Si el dato es la condición de parada, detener el bucle
+    if data.active == 0 then
+      break
+    end if
+    // Procesar este dato
+    consume(data)
+  end while
+end procedure
+
+// Consumir datos
+procedure consume(data: DataforQueue_fact)
+  print("FACT_ORDENADOR: Consumiendo datos con ID: " + to_string(data.id) + " y índice: " + to_string(data.index))
+
+  if checkKey(data.id) then
+    addData(data)
+  else
+    newVector := array of DataforQueue_fact del tamaño data.totalNums
+    for index desde 0 hasta data.totalNums - 1 do
+      newVector[index].totalNums = 0
+    end for
+    newVector[data.index] = data
+    requests[data.id] = newVector
+  end if
+
+  allDataReceived := true
+  for index desde 0 hasta data.totalNums - 1 do
+    if requests[data.id][index].totalNums == 0 then
+      allDataReceived = false
+      break
+    end if
+  end for
+
+  if allDataReceived then
+    produce(requests[data.id])
+    requests.erase(data.id)
+  end if
+end
+
+// Agregar datos a la solicitud
+procedure addData(data: DataforQueue_fact)
+  requests[data.id][data.index] = data
+end
+
+// Verificar si la clave existe en la solicitud
+procedure checkKey(key: int64_t) returns bool
+  return requests.find(key) != requests.end()
+end

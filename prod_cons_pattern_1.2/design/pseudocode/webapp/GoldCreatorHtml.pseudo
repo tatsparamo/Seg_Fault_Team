@@ -1,0 +1,95 @@
+// Constructor de GoldCreatorHtml
+procedure GoldCreatorHtml()
+end
+
+// Método run
+procedure run()
+  consumirParaSiempre()
+  return EXIT_SUCCESS
+end
+
+// Método consume
+procedure consume(goldVector: vector<DataforQueue_gold>)
+  imprimir("GOLD_CREADOR_HTML: Consumiendo datos")
+  if no goldVector.empty() then
+    httpResponse = goldVector[0].httpResponse
+    generarRespuestaHTML(goldVector, httpResponse)
+  else
+    imprimir("GOLD_CREADOR_HTML: Vector de datos vacío recibido")
+  end if
+end
+
+// Método generateHTMLResponse
+procedure generateHTMLResponse(goldVector: vector<DataforQueue_gold>, httpResponse: HttpResponse) returns bool
+  ostringstream body
+  imprimir("GOLD_CREATOR: Generando respuesta HTML")
+  string title = "Goldbach Sums Results"
+
+  body << "<!DOCTYPE html>\n"
+       << "<html lang=\"en\">\n"
+       << "  <head><meta charset=\"ascii\"/><title>" << title << "</title></head>\n"
+       << "  <style>\n"
+       << "    body { font-family: monospace; background-color: #121212; color: #FFFFFF; }\n"
+       << "    .number { color: #FFFFFF; }\n"
+       << "    a { color: #BB86FC; text-decoration: none; }\n"
+       << "    a:hover { text-decoration: underline; }\n"
+       << "  </style>\n"
+       << "  <body>\n"
+       << "  <h1>" << title << "</h1>\n"
+
+  for each goldData in goldVector do
+    int64_t factor = goldData.number
+    int64_t interval = 2
+    int64_t currentIndex = 0
+    int64_t sumCount = 0
+    body << "<div class=\"number\">" << factor << " = "
+    if goldData.valid then
+      if factor > 5 o factor < -5 then // mayor que 5
+        if factor % 2 == 0 then // par
+          interval = 2
+          sumCount = goldData.sumsArray.size() / interval
+        else // impar
+          interval = 3
+          sumCount = goldData.sumsArray.size() / interval
+        end if
+        
+        if factor < 0 then // negativo
+          body << sumCount << " sums: "
+          for sumNum desde 0 hasta goldData.sumsArray.size() - 1 do
+            if currentIndex != interval - 1 then // no es la última suma del grupo
+              body << goldData.sumsArray[sumNum] << " + "
+              currentIndex++
+            else // es la última
+              if sumNum != goldData.sumsArray.size() - 1 then // no es la última suma total
+                body << goldData.sumsArray[sumNum] << ", "
+                currentIndex = 0
+              else
+                body << goldData.sumsArray[sumNum] << "\n"
+              end if
+            end if
+          end for
+        else // positivo
+          body << sumCount << " sums\n"
+        end if
+      else // menor o igual a 5
+        body << "NA\n"
+      end if
+    else
+      body << "invalid number"
+    end if
+    body << "</div><br>"
+  end for
+
+  body << "<a href=\"/fact\">Try another set of numbers</a>\n"
+       << "</body>\n"
+       << "</html>\n"
+
+  httpResponse.setHeader("Server", "AttoServer v1.1")
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+  httpResponse.body() << body.str()
+
+  imprimir("GOLD_CREATOR: Enviando respuesta")
+  bool result = httpResponse.send()
+  imprimir("GOLD_CREATOR: Respuesta enviada, resultado: " << result)
+  return result
+end

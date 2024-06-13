@@ -1,0 +1,125 @@
+// Procedimiento principal para ejecutar la aplicación
+procedure run()
+  consumeForever()
+  return 0
+end
+
+// Método para consumir datos continuamente en FactAnaUri
+procedure consumeForever()
+  assert(consumingQueue is not null)  // Asegurar que la cola de consumo está inicializada
+  loop
+    // Obtener el siguiente dato para consumir, o bloquear si la cola está vacía
+    data := consumingQueue.dequeue()
+
+    // Si el dato indica la condición de parada, detener el bucle
+    if data.active == 0 then
+      break
+    end if
+
+    // Procesar este dato
+    consume(data)
+  end loop
+end
+
+// Manejar solicitudes HTTP
+procedure consume(data: reqRes_t)
+  if data.httpRequest.getMethod() = "GET" and data.httpRequest.getURI() = "/fact" then
+    serveHomepage(data.httpRequest, data.httpResponse)
+  end if
+
+  if data.httpRequest.getURI().rfind("/fact/fact", 0) = 0 then
+    analizeUris(data.httpRequest, data.httpResponse)
+  end if
+end
+
+// Servir página de inicio
+procedure serveHomepage(httpRequest: HttpRequest, httpResponse: HttpResponse) returns bool
+  httpResponse.setHeader("Server", "AttoServer v1.1")
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+  title := "Prime factorization"
+  httpResponse.body() = htmlCode
+  return httpResponse.send()
+end
+
+// Analizar URIs específicas
+procedure analizeUris(httpRequest: HttpRequest, httpResponse: HttpResponse)
+  numbers := extractNumbers(httpRequest, httpResponse)
+  index := 0
+  
+  for each number in numbers do
+    DataforQueue_fact od
+    od.number = number
+    if number < 0 or number > std::numeric_limits<int64_t>::max() then
+      print(number + ": invalid number")
+      od.valid = false
+    else
+      od.valid = true
+    end if
+    
+    od.index = index
+    od.id = httpResponse.getNetworkAddress().getPort()
+    od.httpResponse = httpResponse
+    od.httpRequest = httpRequest
+    od.totalNums = numbers.size()
+    
+    produce(od)
+    index = index + 1
+  end for
+end
+
+// Extraer números de la solicitud
+procedure extractNumbers(httpRequest: HttpRequest, httpResponse: HttpResponse) returns array of int64_t
+  matches := array vacío de cadena
+  decodedNumbers := array vacío de int64_t
+  inQuery := regex("^/fact/fact(/|\\?numbers=)(.*)$")
+  
+  if regex_search(httpRequest.getURI(), matches, inQuery) then
+    encodedNumbers := matches[2]
+    decodedString := decodeURL(encodedNumbers)
+    iss := istringstream(decodedString)
+    number := ""
+    
+    while getline(iss, number, ',') do
+      try
+        numInt := stoll(number)
+        decodedNumbers.push_back(numInt)
+      catch exception as e do
+        print(number + ": INVALID INPUT")
+    end while
+  else
+    serveInvalidRequest(httpResponse)
+  end if
+  
+  return decodedNumbers
+end
+
+// Decodificar URL
+procedure decodeURL(url: cadena) returns cadena
+  result := ""
+  char ch
+  i := 0
+  ii := 0
+  while i < url.length() do
+    if int(url[i]) = 37 then
+      sscanf(url.substr(i + 1, 2).c_str(), "%x", &ii)
+      ch := static_cast<char>(ii)
+      result += ch
+      i := i + 2
+    else if url[i] = '+' then
+      result += ' '
+    else
+      result += url[i]
+    end if
+    i := i + 1
+  end while
+  return result
+end
+
+// Manejar solicitudes inválidas
+procedure serveInvalidRequest(httpResponse: HttpResponse) returns bool
+  title := "Invalid request"
+  httpResponse.setHeader("Server", "AttoServer v1.1")
+  httpResponse.setHeader("Content-type", "text/html; charset=ascii")
+  httpResponse.body() = htmlCode
+  return httpResponse.send()
+end

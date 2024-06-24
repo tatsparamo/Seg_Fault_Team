@@ -13,6 +13,9 @@
 
 int GoldAnaUri::run() {
   this->consumeForever();
+
+  // TODO(you): enviar condición de parada
+
   return 0;
 }
 

@@ -16,6 +16,9 @@ int HttpDispatcher::run()  {
     }
     consume(data);
   }
+
+  // TODO(you): enviar condiciones de parada a todos los apps
+
   return 0;
 }
 

@@ -89,6 +89,7 @@ class HttpServer : public TcpServer {
   /// Vector of HttpConnectionHandler instances
   std::vector<HttpConnectionHandler*> connections;
 
+  // TODO(you): doxygen
   HttpDispatcher* dispatcher;
 
   /// Analyze the command line arguments

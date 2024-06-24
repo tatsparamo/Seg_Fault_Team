@@ -7,6 +7,7 @@
 #include "HttpRequest.hpp"
 #include "NetworkAddress.hpp"
 
+#include <iostream>
 
 HttpConnectionHandler::HttpConnectionHandler(
   std::vector<HttpApp*>* applications,
@@ -29,6 +30,9 @@ HttpConnectionHandler::~HttpConnectionHandler() {
 int HttpConnectionHandler::run() {
   // Start the forever loop to consume all the messages that arrive
   this->consumeForever();
+
+  // TODO(you): condición de parada
+
   return EXIT_SUCCESS;
 }
 void HttpConnectionHandler::consume(Socket client) {
@@ -47,6 +51,11 @@ void HttpConnectionHandler::consume(Socket client) {
     // A complete HTTP client request was received. Create an object for the
     // server responds to that client's request
     HttpResponse httpResponse(client);
+    
+    // std::cout << httpRequest.getURI() << std::endl;
+
+    if(httpRequest.getURI() == "/favicon.ico") { continue; }
+    
 
     reqRes_t rq(httpRequest, httpResponse);
     // Give subclass a chance to respond the HTTP request

@@ -49,7 +49,9 @@ class HttpConnectionHandler: public Assembler<Socket, reqRes> {
   ~HttpConnectionHandler();
 
  protected:
+  // TODO(you): doxygen
   std::vector<HttpApp*>* applications;   // Ptr to the vector of applications.
+  // TODO(you): doxygen
   Queue<Socket>* queueSockets;           // Ptr to the queue of sockets.
 
   /**

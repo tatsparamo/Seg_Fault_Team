@@ -14,6 +14,9 @@
 
 int GoldSolver::run() {
   consumeForever();
+
+  // TODO(you): enviar condiciones de parada
+
   return 0;
 }
 

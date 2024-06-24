@@ -21,7 +21,9 @@ class HttpApp {
   DISABLE_COPY(HttpApp);
 
  public:
+  // TODO(you): doxygen
   std::string key;
+  // TODO(you): doxygen
   Queue<reqRes_t>* entranceQueue;
   /// Constructor
   HttpApp() = default;
